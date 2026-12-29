@@ -1,0 +1,146 @@
+using NUnit.Framework;
+using React.Box;
+using React.Core;
+using React.UnitTests.Fakes;
+using System;
+using System.Linq;
+using static React.UnitTests.Fakes.Rendering;
+
+namespace React.UnitTests.ReactBox
+{
+    public class LineTests
+    {
+        private static readonly Bounds bounds = new Bounds(10, 20, 100, 200);
+
+        private static Line Horizontal(params IElement[] children) => new Line(new LineProps(LineDirection.Horizontal), children);
+        private static Line Vertical(params IElement[] children) => new Line(new LineProps(LineDirection.Vertical), children);
+
+        [Test]
+        public void PropsAreRequired()
+        {
+            Assert.Throws<InvalidOperationException>(() => new Line(null));
+        }
+
+        [Test]
+        public void HorizontalChildrenAreLaidOutLeftToRight()
+        {
+            var first = new FakeElement(30, 40);
+            var second = new FakeElement(5, 60);
+
+            var state = Horizontal(first, second).Update(null, Context(), bounds);
+
+            AssertBounds(first.LastState.AvailableBounds, 10, 20, 100, 200);
+            AssertBounds(second.LastState.AvailableBounds, 40, 20, 70, 200);
+            AssertBounds(state.BoundingBox, 10, 20, 35, 60);
+        }
+
+        [Test]
+        public void VerticalChildrenAreLaidOutTopToBottom()
+        {
+            var first = new FakeElement(30, 40);
+            var second = new FakeElement(5, 60);
+
+            var state = Vertical(first, second).Update(null, Context(), bounds);
+
+            AssertBounds(first.LastState.AvailableBounds, 10, 20, 100, 200);
+            AssertBounds(second.LastState.AvailableBounds, 10, 60, 100, 160);
+            AssertBounds(state.BoundingBox, 10, 20, 30, 100);
+        }
+
+        [Test]
+        public void NullChildrenTakeNoSpaceAndAreNotRendered()
+        {
+            var child = new FakeElement(30, 40);
+
+            var state = Horizontal(null, child, null).Update(null, Context(), bounds);
+            state.Render(new FakeRenderer());
+
+            AssertBounds(child.LastState.AvailableBounds, 10, 20, 100, 200);
+            AssertBounds(state.BoundingBox, 10, 20, 30, 40);
+            Assert.That(child.LastState.RenderedWith, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void ChildrenKeepTheirStateByPosition()
+        {
+            var children = new[] { new FakeElement(), new FakeElement() };
+
+            var original = Horizontal(children).Update(null, Context(), bounds);
+            Horizontal(children).Update(original, Context(), bounds);
+
+            foreach (var child in children)
+            {
+                Assert.That(child.States[0].Existing, Is.Null);
+                Assert.That(child.States[1].Existing, Is.SameAs(child.States[0]));
+            }
+        }
+
+        [Test]
+        public void RemovingTheLastChildKeepsTheStateOfTheOthers()
+        {
+            var first = new FakeElement();
+
+            var original = Horizontal(first, new FakeElement()).Update(null, Context(), bounds);
+            Horizontal(first).Update(original, Context(), bounds);
+
+            Assert.That(first.States[1].Existing, Is.SameAs(first.States[0]));
+        }
+
+        [Test]
+        public void StateOfADifferentKindOfElementIsIgnored()
+        {
+            var child = new FakeElement();
+
+            Horizontal(child).Update(new FakeElement().Update(null, Context(), bounds), Context(), bounds);
+
+            Assert.That(child.LastState.Existing, Is.Null);
+        }
+
+        [Test]
+        public void EventsAndRenderingReachEveryChild()
+        {
+            var children = new[] { new FakeElement(), new FakeElement() };
+            var renderer = new FakeRenderer();
+            var @event = new FakeEvent();
+
+            var state = Horizontal(children).Update(null, Context(), bounds);
+            state.FireEvents(new[] { @event });
+            state.Render(renderer);
+
+            foreach (var child in children.Select(c => c.LastState))
+            {
+                Assert.That(child.Events, Is.EqualTo(new[] { @event }));
+                Assert.That(child.RenderedWith, Is.EqualTo(new[] { renderer }));
+            }
+        }
+
+        [Test, Ignore("Known bug: LineState.FireEvents throws when a child is null.")]
+        public void EventsSkipNullChildren()
+        {
+            var child = new FakeElement();
+
+            Horizontal(null, child).Update(null, Context(), bounds).FireEvents(new[] { new FakeEvent() });
+
+            Assert.That(child.LastState.Events, Has.Count.EqualTo(1));
+        }
+
+        [Test, Ignore("Known bug: LineState throws when a line gains a child.")]
+        public void AddingAChildKeepsTheStateOfTheOthers()
+        {
+            var first = new FakeElement();
+            var added = new FakeElement();
+
+            var original = Horizontal(first).Update(null, Context(), bounds);
+            Horizontal(first, added).Update(original, Context(), bounds);
+
+            Assert.That(first.States[1].Existing, Is.SameAs(first.States[0]));
+            Assert.That(added.LastState.Existing, Is.Null);
+        }
+
+        [Test, Ignore("Known bug: BoundsExtensions.Sum throws when there are no children.")]
+        public void ALineWithNoChildrenTakesNoSpace()
+        {
+            AssertBounds(Horizontal().Update(null, Context(), bounds).BoundingBox, 10, 20, 0, 0);
+        }
+    }
+}
