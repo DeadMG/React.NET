@@ -13,7 +13,7 @@ namespace React.Application
     {
         static void Main(string[] args)
         {
-            using (var renderForm = new RenderForm("DirectReact sample"))
+            using (var renderForm = new RenderWindow("DirectReact sample"))
             {
                 renderForm.ClientSize = new System.Drawing.Size(1280, 720);
                 var bounds = new Bounds(x: 0, y: 0, width: renderForm.ClientSize.Width, height: renderForm.ClientSize.Height);

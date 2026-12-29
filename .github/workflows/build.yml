@@ -11,16 +11,16 @@ permissions:
 
 jobs:
   build:
-    # The projects target .NET Framework 4.5.2. The Visual Studio 2026 images
-    # no longer include that targeting pack, so stay on a Visual Studio 2022 image.
-    runs-on: windows-2022
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
 
-      - uses: microsoft/setup-msbuild@v3
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
 
       - name: Restore NuGet packages
-        run: nuget restore React.sln
+        run: dotnet restore React.sln
 
       - name: Build
-        run: msbuild React.sln /m /p:Configuration=Release "/p:Platform=Any CPU"
+        run: dotnet build React.sln --no-restore --configuration Release

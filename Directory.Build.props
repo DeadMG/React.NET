@@ -1,0 +1,17 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- "-windows" because the renderer uses Direct2D and the sample app uses Windows Forms. -->
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <!-- Lets the solution build on non-Windows machines too. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- Each project sets these in its own Properties/AssemblyInfo.cs. -->
+    <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
+    <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
+    <GenerateAssemblyFileVersionAttribute>false</GenerateAssemblyFileVersionAttribute>
+    <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
+    <GenerateAssemblyTitleAttribute>false</GenerateAssemblyTitleAttribute>
+    <GenerateAssemblyVersionAttribute>false</GenerateAssemblyVersionAttribute>
+  </PropertyGroup>
+
+</Project>
