@@ -37,7 +37,7 @@ namespace React.Box
             var childBounds = bounds;
             nestedElementStates = e.Children.Select((elem, index) =>
             {
-                var result = elem?.Update(existing?.nestedElementStates?[index], context, childBounds);
+                var result = elem?.Update(existing?.nestedElementStates.ElementAtOrDefault(index), context, childBounds);
                 if (result != null) childBounds = childBounds.Remaining(e.Props.Direction, result.BoundingBox);
                 return result;
             }).ToList();
@@ -51,7 +51,7 @@ namespace React.Box
         {
             foreach (var child in nestedElementStates)
             {
-                child.FireEvents(events);
+                child?.FireEvents(events);
             }
         }
 

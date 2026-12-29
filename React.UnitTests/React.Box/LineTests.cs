@@ -114,7 +114,7 @@ namespace React.UnitTests.ReactBox
             }
         }
 
-        [Test, Ignore("Known bug: LineState.FireEvents throws when a child is null.")]
+        [Test]
         public void EventsSkipNullChildren()
         {
             var child = new FakeElement();
@@ -124,7 +124,7 @@ namespace React.UnitTests.ReactBox
             Assert.That(child.LastState.Events, Has.Count.EqualTo(1));
         }
 
-        [Test, Ignore("Known bug: LineState throws when a line gains a child.")]
+        [Test]
         public void AddingAChildKeepsTheStateOfTheOthers()
         {
             var first = new FakeElement();
@@ -137,10 +137,12 @@ namespace React.UnitTests.ReactBox
             Assert.That(added.LastState.Existing, Is.Null);
         }
 
-        [Test, Ignore("Known bug: BoundsExtensions.Sum throws when there are no children.")]
+        [Test]
         public void ALineWithNoChildrenTakesNoSpace()
         {
             AssertBounds(Horizontal().Update(null, Context(), bounds).BoundingBox, 10, 20, 0, 0);
+            AssertBounds(Vertical().Update(null, Context(), bounds).BoundingBox, 10, 20, 0, 0);
+            AssertBounds(Horizontal(null, null).Update(null, Context(), bounds).BoundingBox, 10, 20, 0, 0);
         }
     }
 }
