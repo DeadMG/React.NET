@@ -38,10 +38,10 @@ namespace React.Box
 
         public Bounds BoundingBox => child.BoundingBox;
 
-        public void FireEvents(IReadOnlyList<IEvent> events)
+        public void FireEvent(IEvent ev)
         {
-            child.FireEvents(events);
-            overlay.FireEvents(events);
+            child.FireEvent(ev);
+            overlay.FireEvent(ev);
         }
         
         public void Render(IRenderer r)

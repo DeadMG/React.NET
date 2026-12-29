@@ -146,7 +146,7 @@ namespace React.UnitTests.ReactBox
         public void PassesEventsAndRenderingToWhatItRendered()
         {
             var state = Update(null);
-            state.FireEvents(new[] { new FakeEvent() });
+            state.FireEvent(new FakeEvent());
             state.Render(new FakeRenderer());
 
             Assert.That(props.Child.LastState.Events, Has.Count.EqualTo(1));

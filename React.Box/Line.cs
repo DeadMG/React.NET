@@ -47,11 +47,11 @@ namespace React.Box
         
         public Bounds BoundingBox { get; }
 
-        public void FireEvents(IReadOnlyList<IEvent> events)
+        public void FireEvent(IEvent ev)
         {
             foreach (var child in nestedElementStates)
             {
-                child?.FireEvents(events);
+                child?.FireEvent(ev);
             }
         }
 

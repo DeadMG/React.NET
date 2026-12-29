@@ -47,7 +47,7 @@ namespace React.UnitTests.ReactRedux
             state = Update(state);
             Assert.That(ReduxContext.State, Is.EqualTo("initial"));
 
-            state.FireEvents(new[] { new ChangeEvent<string>("initial", "changed") });
+            state.FireEvent(new ChangeEvent<string>("initial", "changed"));
             Assert.That(ReduxContext.State, Is.EqualTo("changed"));
 
             Update(state);
@@ -61,7 +61,7 @@ namespace React.UnitTests.ReactRedux
             string seen = null;
             child.LastState.OnEvent = _ => seen = ReduxContext.State;
 
-            state.FireEvents(new[] { new ChangeEvent<string>("initial", "changed") });
+            state.FireEvent(new ChangeEvent<string>("initial", "changed"));
 
             Assert.That(seen, Is.EqualTo("changed"));
         }
@@ -83,7 +83,7 @@ namespace React.UnitTests.ReactRedux
         {
             var state = Update(Update(null));
             var @event = new FakeEvent();
-            state.FireEvents(new[] { @event });
+            state.FireEvent(@event);
             state.Render(new FakeRenderer());
 
             AssertBounds(state.BoundingBox, 10, 20, 30, 40);

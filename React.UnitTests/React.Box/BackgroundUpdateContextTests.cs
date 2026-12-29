@@ -60,7 +60,7 @@ namespace React.UnitTests.ReactBox
         private readonly FrameRenderer renderer = new FrameRenderer();
         private readonly FakeComponentContext componentContext = new FakeComponentContext();
 
-        private BackgroundUpdateContext Create(IElement root) => new BackgroundUpdateContext(root, renderer, componentContext, bounds);
+        private QueuedUpdateContext Create(IElement root) => new QueuedUpdateContext(root, renderer, componentContext, bounds);
 
         [Test]
         public void RendersTheFirstFrameImmediately()
@@ -158,19 +158,6 @@ namespace React.UnitTests.ReactBox
             Assert.That(added.Disposals, Is.EqualTo(0));
         }
 
-        [Test]
-        public void EnsureRenderedOneFrameOnlyRendersOnce()
-        {
-            var updater = Create(new FakeElement());
-            renderer.NextFrame();
-
-            updater.EnsureRenderedOneFrame();
-            renderer.NextFrame();
-
-            updater.EnsureRenderedOneFrame();
-            renderer.AssertNoFrame();
-        }
-
         [Test, Ignore("Known bug: events in one batch all see the props of the last frame, so only the last key is kept.")]
         public void KeysTypedBetweenFramesAreAllKept()
         {
@@ -204,7 +191,7 @@ namespace React.UnitTests.ReactBox
             public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds)
             {
                 textBox = ControlledTextBox.CreateElement(new ControlledTextBoxProps(getText(), setText)).Update(textBox, renderContext, bounds);
-                return new FakeElementState(existing, renderContext, bounds, bounds) { OnEvent = e => textBox.FireEvents(new[] { e }) };
+                return new FakeElementState(existing, renderContext, bounds, bounds) { OnEvent = e => textBox.FireEvent(e) };
             }
         }
     }

@@ -104,7 +104,7 @@ namespace React.UnitTests.ReactBox
             var @event = new FakeEvent();
 
             var state = Horizontal(children).Update(null, Context(), bounds);
-            state.FireEvents(new[] { @event });
+            state.FireEvent(@event);
             state.Render(renderer);
 
             foreach (var child in children.Select(c => c.LastState))
@@ -119,7 +119,7 @@ namespace React.UnitTests.ReactBox
         {
             var child = new FakeElement();
 
-            Horizontal(null, child).Update(null, Context(), bounds).FireEvents(new[] { new FakeEvent() });
+            Horizontal(null, child).Update(null, Context(), bounds).FireEvent(new FakeEvent());
 
             Assert.That(child.LastState.Events, Has.Count.EqualTo(1));
         }

@@ -35,7 +35,7 @@ namespace React.Application
                         (state, action) => action);
 
                     var rootElement = new ReduxProviderElement<StoreState, StoreState>(store, RootComponent.CreateElement(null));
-                    var backgroundUpdater = new BackgroundUpdateContext(rootElement, renderer, null, bounds);
+                    var backgroundUpdater = new QueuedUpdateContext(rootElement, renderer, null, bounds);
                     store.StateChanged += (existing, newState) => backgroundUpdater.OnNextUpdate(new ChangeEvent<StoreState>(existing, newState));
                     eventSource.Mouse += (ChangeEvent<MouseState> mouseEvent) => backgroundUpdater.OnNextUpdate(mouseEvent);
                     eventSource.Keyboard += (KeyboardEvent keyboardEvent) => backgroundUpdater.OnNextUpdate(keyboardEvent);
@@ -47,12 +47,10 @@ namespace React.Application
                         backgroundUpdater.OnNextUpdate(resizeEvent);
                     };
 
-                    // Get the ball rolling
-                    backgroundUpdater.OnNextUpdate(() => { });
-                    
                     RenderLoop.Run(renderForm, () =>
                     {
-                        backgroundUpdater.EnsureRenderedOneFrame();
+                        // TODO: Get rid of WinForms.
+                        backgroundUpdater.RenderFrame().Wait();                        
                     });
                 }
             }

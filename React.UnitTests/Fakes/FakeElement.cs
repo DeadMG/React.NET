@@ -46,10 +46,10 @@ namespace React.UnitTests.Fakes
         public List<IRenderer> RenderedWith { get; } = new List<IRenderer>();
         public Action<IEvent> OnEvent { get; set; }
 
-        public void FireEvents(IReadOnlyList<IEvent> events)
+        public void FireEvent(IEvent ev)
         {
-            Events.AddRange(events);
-            foreach (var @event in events) OnEvent?.Invoke(@event);
+            Events.Add(ev);
+            OnEvent?.Invoke(ev);
         }
 
         public void Render(IRenderer r)

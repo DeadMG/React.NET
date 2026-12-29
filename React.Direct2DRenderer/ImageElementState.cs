@@ -44,7 +44,7 @@ namespace React.DirectRenderer
 
         public Bounds BoundingBox => bounds;
 
-        public void FireEvents(IReadOnlyList<IEvent> events)
+        public void FireEvent(IEvent ev)
         {
         }
 
