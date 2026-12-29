@@ -1,0 +1,2 @@
+# Bash scripts need LF line endings, even when Git checks out CRLF.
+vs text eol=lf
