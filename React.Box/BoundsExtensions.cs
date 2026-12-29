@@ -24,9 +24,9 @@ namespace React.Box
         {
             if (direction == LineDirection.Horizontal)
             {
-                return new Bounds(x: original.X, y: original.Y, width: occupied.Aggregate(0, (lhs, rhs) => lhs + rhs.Width), height: occupied.Max(item => item.Height));
+                return new Bounds(x: original.X, y: original.Y, width: occupied.Aggregate(0, (lhs, rhs) => lhs + rhs.Width), height: occupied.Select(item => item.Height).DefaultIfEmpty(0).Max());
             }
-            return new Bounds(x: original.X, y: original.Y, width: occupied.Max(item => item.Width), height: occupied.Aggregate(0, (lhs, rhs) => lhs + rhs.Height));
+            return new Bounds(x: original.X, y: original.Y, width: occupied.Select(item => item.Width).DefaultIfEmpty(0).Max(), height: occupied.Aggregate(0, (lhs, rhs) => lhs + rhs.Height));
         }
     }
 }

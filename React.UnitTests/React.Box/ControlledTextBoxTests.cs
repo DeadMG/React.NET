@@ -107,7 +107,7 @@ namespace React.UnitTests.ReactBox
             Assert.That(new TextBox(before).Press("Backspace").Contents, Is.EqualTo(after));
         }
 
-        [Test, Ignore("Known bug: backspace also removes the character before the selection.")]
+        [Test]
         public void BackspaceRemovesOnlyTheSelectedText()
         {
             Assert.That(new TextBox("a[bc]d").Press("Backspace").Contents, Is.EqualTo("a[]d"));
@@ -125,7 +125,7 @@ namespace React.UnitTests.ReactBox
             Assert.That(new TextBox(before).Press("Delete").Contents, Is.EqualTo(after));
         }
 
-        [Test, Ignore("Known bug: delete also removes the character after the selection.")]
+        [Test]
         public void DeleteRemovesOnlyTheSelectedText()
         {
             Assert.That(new TextBox("a[bc]d").Press("Delete").Contents, Is.EqualTo("a[]d"));

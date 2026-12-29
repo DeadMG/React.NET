@@ -125,6 +125,13 @@ namespace React.Box
             }
         }
 
+        private IEnumerable<TextPiece> RemoveSelectionOrAdjacentCharacters(bool forward, List<TextPiece> pieces)
+        {
+            var replaced = RemoveRedundantPieces(ReplaceSelection("", pieces)).ToList();
+            var hasSelectedText = pieces.Any(p => p.Selected && p.Text.Length != 0);
+            return hasSelectedText ? replaced : RemoveAdjacentCharacters(forward, replaced);
+        }
+
         private IEnumerable<TextPiece> RemoveRedundantPieces(IEnumerable<TextPiece> pieces)
         {
             return pieces.Where(p => p.Selected || p.Text.Length != 0);
@@ -220,15 +227,13 @@ namespace React.Box
             var simplified = RemoveRedundantPieces(props.TextState.TextPieces).ToList();
             if (keyboardEvent.KeyName.ToLower() == "backspace")
             {
-                var replaced = RemoveRedundantPieces(ReplaceSelection("", simplified).ToList()).ToList();
-                props.OnTextStateChange(new TextState(RemoveAdjacentCharacters(true, replaced).ToList()));
+                props.OnTextStateChange(new TextState(RemoveSelectionOrAdjacentCharacters(true, simplified).ToList()));
                 return;
             }
 
             if (keyboardEvent.KeyName.ToLower() == "delete")
             {
-                var replaced = RemoveRedundantPieces(ReplaceSelection("", simplified).ToList()).ToList();
-                props.OnTextStateChange(new TextState(RemoveAdjacentCharacters(false, replaced).ToList()));
+                props.OnTextStateChange(new TextState(RemoveSelectionOrAdjacentCharacters(false, simplified).ToList()));
                 return;
             }
 
