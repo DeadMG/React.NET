@@ -40,13 +40,12 @@ namespace React.Box
             this.renderer = renderer;
             this.context = context;
 
-            currentBounds = initialBounds;
             currentDisposables = new HashSet<IDisposable>();
-            currentElementState = root.Update(null, new RenderContext(renderer, context, this, currentDisposables), currentBounds);
+            currentElementState = root.Update(null, new RenderContext(renderer, context, this, currentDisposables), initialBounds);
             renderer.RenderFrame(currentElementState);
         }
 
-        public Task RenderFrame()
+        public Task RenderFrame(Bounds bounds)
         {
             return Task.Run(() =>
             {
@@ -59,7 +58,7 @@ namespace React.Box
                 if (events.Count > 0) currentElementState.FireEvents(new FrameEvents { Events = events.ToArray() });
 
                 var newDisposables = new HashSet<IDisposable>();
-                var newElementState = root.Update(currentElementState, new RenderContext(renderer, context, this, newDisposables), currentBounds);
+                var newElementState = root.Update(currentElementState, new RenderContext(renderer, context, this, newDisposables), bounds);
                 foreach (var disposable in currentDisposables)
                 {
                     if (!newDisposables.Contains(disposable))

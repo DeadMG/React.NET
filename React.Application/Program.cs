@@ -43,16 +43,13 @@ namespace React.Application
                     eventSource.MouseMove += backgroundUpdater.OnNextUpdate;
                     renderForm.Resize += (sender, _args) =>
                     {
-                        //var newbounds = new Bounds(x: 0, y: 0, width: renderForm.ClientSize.Width, height: renderForm.ClientSize.Height);
-                        //var resizeEvent = new ChangeEvent<ResizeState>(new ResizeState(bounds.Width, bounds.Height), new ResizeState(newbounds.Width, newbounds.Height));
-                        //bounds = newbounds;
-                        //backgroundUpdater.OnNextUpdate(resizeEvent);
+                        bounds = new Bounds(x: 0, y: 0, width: renderForm.ClientSize.Width, height: renderForm.ClientSize.Height);
                     };
 
                     RenderLoop.Run(renderForm, () =>
                     {
                         // TODO: Get rid of WinForms.
-                        backgroundUpdater.RenderFrame().Wait();
+                        backgroundUpdater.RenderFrame(bounds).Wait();
                     });
                 }
             }
