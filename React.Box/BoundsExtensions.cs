@@ -6,9 +6,9 @@ namespace React.Box
 {
     public static class BoundsExtensions
     {
-        public static bool IsInBounds(this Bounds area, MouseState location)
+        public static bool IsInBounds(this Bounds area, int x, int y)
         {
-            return area.X < location.X && (area.X + area.Width) > location.X && area.Y < location.Y && (area.Y + area.Height) > location.Y;
+            return area.X < x && (area.X + area.Width) > x && area.Y < y && (area.Y + area.Height) > y;
         }
 
         public static Bounds Remaining(this Bounds original, LineDirection direction, Bounds occupied)

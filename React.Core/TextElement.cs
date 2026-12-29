@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.Extensions.Logging;
+using System;
 
 namespace React.Core
 {
@@ -22,7 +23,7 @@ namespace React.Core
         }
 
         public string Text { get; }
-        public Action<IEvent, ITextElementState> OnEvent { get; set; }
+        public Action<FrameEvents, ITextElementState> OnEvent { get; set; }
     }
     
     public class TextElement : IElement

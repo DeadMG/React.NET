@@ -84,7 +84,7 @@ namespace React.UnitTests.ReactBox
             var props = new Props();
 
             var state = Component.CreateElement(props).Update(null, Context(), bounds);
-            state.FireEvent(new FakeEvent());
+            state.FireEvents(new FakeEvent());
             state.Render(new FakeRenderer());
 
             Assert.That(props.Child.LastState.Events, Has.Count.EqualTo(1));

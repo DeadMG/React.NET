@@ -55,9 +55,9 @@ namespace React.Box
             renderResult?.Render(r);
         }
 
-        public void FireEvent(IEvent ev)
+        public void FireEvents(FrameEvents events)
         {
-            renderResult.FireEvent(ev);
+            renderResult.FireEvents(events);
         }
 
         public Bounds BoundingBox => renderResult.BoundingBox;

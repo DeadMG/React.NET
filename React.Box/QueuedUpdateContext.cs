@@ -50,11 +50,13 @@ namespace React.Box
         {
             return Task.Run(() =>
             {
+                var events = new List<IEvent>();
                 while(queuedUpdates.TryDequeue(out var update))
                 {
                     if (update.UserDefinedAction != null) update.UserDefinedAction();
-                    else currentElementState.FireEvent(update.ExternalEvent);
+                    else events.Add(update.ExternalEvent);
                 }
+                if (events.Count > 0) currentElementState.FireEvents(new FrameEvents { Events = events.ToArray() });
 
                 var newDisposables = new HashSet<IDisposable>();
                 var newElementState = root.Update(currentElementState, new RenderContext(renderer, context, this, newDisposables), currentBounds);

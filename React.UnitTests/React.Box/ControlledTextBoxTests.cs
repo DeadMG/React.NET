@@ -45,7 +45,7 @@ namespace React.UnitTests.ReactBox
             {
                 foreach (var @event in events)
                 {
-                    state.FireEvent(@event);
+                    state.FireEvents(@event);
                     updates.RunPending();
                     Update();
                 }

@@ -191,7 +191,7 @@ namespace React.UnitTests.ReactBox
             public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds)
             {
                 textBox = ControlledTextBox.CreateElement(new ControlledTextBoxProps(getText(), setText)).Update(textBox, renderContext, bounds);
-                return new FakeElementState(existing, renderContext, bounds, bounds) { OnEvent = e => textBox.FireEvent(e) };
+                return new FakeElementState(existing, renderContext, bounds, bounds) { OnEvent = e => textBox.FireEvents(e) };
             }
         }
     }

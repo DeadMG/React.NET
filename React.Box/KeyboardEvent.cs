@@ -4,11 +4,11 @@ namespace React.Box
 {
     public class KeyboardEvent : IEvent
     {
-        public KeyboardEvent(string keyName, string textValue, bool wasUp) 
+        public KeyboardEvent(string keyName, string textValue, bool wasUp)
         {
             this.KeyName = keyName;
-            this.TextValue = textValue;
             this.WasUp = wasUp;
+            this.TextValue = textValue;
         }
 
         public string KeyName { get; }

@@ -14,20 +14,22 @@ namespace React.Application
             Device.RegisterDevice(SharpDX.Multimedia.UsagePage.Generic, SharpDX.Multimedia.UsageId.GenericMouse, DeviceFlags.None);
             Device.RegisterDevice(SharpDX.Multimedia.UsagePage.Generic, SharpDX.Multimedia.UsageId.GenericKeyboard, DeviceFlags.None);
 
-            var location = currentPoint();
-            var currentState = new MouseState(location.Value.X, location.Value.Y, false);
             Device.MouseInput += (object sender, MouseInputEventArgs e) =>
             {
                 var newLocation = currentPoint();
                 if (newLocation == null) return;
-                var isLeftDown = e.ButtonFlags == MouseButtonFlags.LeftButtonDown ? true : e.ButtonFlags == MouseButtonFlags.LeftButtonUp ? false : currentState.LeftButtonDown;
-                var nextState = new MouseState(newLocation.Value.X, newLocation.Value.Y, isLeftDown);
-                if (nextState.LeftButtonDown != currentState.LeftButtonDown || nextState.X != currentState.X || nextState.Y != currentState.Y)
+
+                if (e.ButtonFlags == MouseButtonFlags.None)
                 {
-                    var originalState = currentState;
-                    currentState = nextState;
-                    Mouse?.Invoke(new ChangeEvent<MouseState>(originalState, nextState));
+                    // Mouse move event
+                    MouseMove?.Invoke(new MouseMoveEvent { X = newLocation.Value.X, Y = newLocation.Value.Y });
+                    return;
                 }
+
+                // For now, only map left mouse button.
+                if (e.ButtonFlags != MouseButtonFlags.LeftButtonDown && e.ButtonFlags != MouseButtonFlags.LeftButtonUp) return;
+
+                Mouse?.Invoke(new MouseButtonEvent(newLocation.Value.X, newLocation.Value.Y, MouseButton.Primary, e.ButtonFlags == MouseButtonFlags.LeftButtonDown ? MouseButtonState.Down : MouseButtonState.Up));
             };
 
             Device.KeyboardInput += (object sender, KeyboardInputEventArgs e) =>
@@ -127,7 +129,8 @@ namespace React.Application
         }
 
         public event Action<KeyboardEvent> Keyboard;
-        public event Action<ChangeEvent<MouseState>> Mouse;
+        public event Action<MouseButtonEvent> Mouse;
+        public event Action<MouseMoveEvent> MouseMove;
 
         [DllImport("user32.dll")]
         private static extern int GetKeyNameTextW(uint lParam, [Out, MarshalAs(UnmanagedType.LPWStr, SizeConst = 512)]StringBuilder receivingBuffer, int bufferSize);

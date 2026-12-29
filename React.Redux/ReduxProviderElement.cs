@@ -51,14 +51,16 @@ namespace React.Redux
 
         public Bounds BoundingBox => nested.BoundingBox;
 
-        public void FireEvent(IEvent ev)
+        public void FireEvents(FrameEvents events)
         {
-            if (ev is ChangeEvent<TState> change) 
-            {
-                state = change.NewState;
-            }
+            new EventHandlers()
+                .Add<StoreUpdateEvent<TState>>(change =>
+                {
+                    state = change.Updated;
+                })
+                .Execute(events.Events);
 
-            nested.FireEvent(ev);
+            nested.FireEvents(events);
         }
 
         public void Render(IRenderer r)

@@ -2,6 +2,6 @@
 {
     public interface ICanFireEvents
     {
-        void FireEvent(IEvent ev);
+        void FireEvents(FrameEvents events);
     }
 }
