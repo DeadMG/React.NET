@@ -17,16 +17,7 @@ namespace Redux.Box
 
         public void Dispatch(Action a)
         {
-            var existing = State;
-            try
-            {
-                State = reducer(State, a);
-            }
-            catch (Exception)
-            {
-                State = existing;
-                throw;
-            }
+            State = reducer(State, a);
         }
     }
 }
