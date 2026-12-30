@@ -1,9 +1,8 @@
 using NUnit.Framework;
-using React.Box;
 using React.Core;
-using static React.UnitTests.Fakes.Rendering;
+using static React.Core.Mocks.Rendering;
 
-namespace React.UnitTests.ReactBox
+namespace React.Box.UnitTests
 {
     public class BoundsExtensionsTests
     {

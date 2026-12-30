@@ -1,11 +1,10 @@
 using NUnit.Framework;
-using React.Core;
 using System;
 using System.Collections.Generic;
 
-namespace React.UnitTests.Fakes
+namespace React.Core.Mocks
 {
-    public class FakeComponentContext : IComponentContext
+    public class MockComponentContext : IComponentContext
     {
         public T Get<T>()
         {
@@ -22,7 +21,7 @@ namespace React.UnitTests.Fakes
     {
         public static RenderContext Context(IComponentContext componentContext = null, IUpdateContext updateContext = null)
         {
-            return new RenderContext(new FakeRenderer(), componentContext ?? new FakeComponentContext(), updateContext ?? new FakeUpdateContext(), new HashSet<IDisposable>());
+            return new RenderContext(new MockRenderer(), componentContext ?? new MockComponentContext(), updateContext ?? new MockUpdateContext(), new HashSet<IDisposable>());
         }
 
         /// <summary>Fires events that arrived in the same frame.</summary>

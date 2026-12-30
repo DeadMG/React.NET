@@ -1,35 +1,34 @@
-using React.Core;
 using System;
 using System.Collections.Generic;
 
-namespace React.UnitTests.Fakes
+namespace React.Core.Mocks
 {
     /// <summary>An element of a fixed size that records how it was updated.</summary>
-    public class FakeElement : IElement
+    public class MockElement : IElement
     {
         private readonly int width;
         private readonly int height;
 
-        public FakeElement(int width = 10, int height = 10)
+        public MockElement(int width = 10, int height = 10)
         {
             this.width = width;
             this.height = height;
         }
 
-        public List<FakeElementState> States { get; } = new List<FakeElementState>();
-        public FakeElementState LastState => States[States.Count - 1];
+        public List<MockElementState> States { get; } = new List<MockElementState>();
+        public MockElementState LastState => States[States.Count - 1];
 
         public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds)
         {
-            var state = new FakeElementState(existing, renderContext, bounds, new Bounds(bounds.X, bounds.Y, width, height));
+            var state = new MockElementState(existing, renderContext, bounds, new Bounds(bounds.X, bounds.Y, width, height));
             States.Add(state);
             return state;
         }
     }
 
-    public class FakeElementState : IElementState
+    public class MockElementState : IElementState
     {
-        public FakeElementState(IElementState existing, RenderContext context, Bounds availableBounds, Bounds boundingBox)
+        public MockElementState(IElementState existing, RenderContext context, Bounds availableBounds, Bounds boundingBox)
         {
             this.Existing = existing;
             this.Context = context;
@@ -58,7 +57,7 @@ namespace React.UnitTests.Fakes
         }
     }
 
-    public class FakeEvent : IEvent
+    public class MockEvent : IEvent
     {
     }
 }

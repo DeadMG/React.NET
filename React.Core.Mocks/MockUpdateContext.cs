@@ -1,11 +1,10 @@
-using React.Core;
 using System;
 using System.Collections.Generic;
 
-namespace React.UnitTests.Fakes
+namespace React.Core.Mocks
 {
     /// <summary>Holds queued updates until the test runs them.</summary>
-    public class FakeUpdateContext : IUpdateContext
+    public class MockUpdateContext : IUpdateContext
     {
         private readonly Queue<Action> actions = new Queue<Action>();
 

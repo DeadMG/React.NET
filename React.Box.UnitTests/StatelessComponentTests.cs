@@ -1,12 +1,11 @@
 using NUnit.Framework;
-using React.Box;
 using React.Core;
-using React.UnitTests.Fakes;
+using React.Core.Mocks;
 using System;
 using System.Collections.Generic;
-using static React.UnitTests.Fakes.Rendering;
+using static React.Core.Mocks.Rendering;
 
-namespace React.UnitTests.ReactBox
+namespace React.Box.UnitTests
 {
     public class StatelessComponentTests
     {
@@ -14,7 +13,7 @@ namespace React.UnitTests.ReactBox
 
         public class Props
         {
-            public FakeElement Child { get; } = new FakeElement(30, 40);
+            public MockElement Child { get; } = new MockElement(30, 40);
             public List<Component> Instances { get; } = new List<Component>();
             public List<IComponentContext> Contexts { get; } = new List<IComponentContext>();
         }
@@ -42,7 +41,7 @@ namespace React.UnitTests.ReactBox
 
         public class NoPropsComponent : StatelessComponent<NoPropsComponent>
         {
-            public override IElement Render(EmptyProps props, IComponentContext context) => new FakeElement(1, 2);
+            public override IElement Render(EmptyProps props, IComponentContext context) => new MockElement(1, 2);
         }
 
         public class UnconstructibleComponent : StatelessComponent<Props, UnconstructibleComponent>
@@ -84,8 +83,8 @@ namespace React.UnitTests.ReactBox
             var props = new Props();
 
             var state = Component.CreateElement(props).Update(null, Context(), bounds);
-            state.FireEvents(new FakeEvent());
-            state.Render(new FakeRenderer());
+            state.FireEvents(new MockEvent());
+            state.Render(new MockRenderer());
 
             Assert.That(props.Child.LastState.Events, Has.Count.EqualTo(1));
             Assert.That(props.Child.LastState.RenderedWith, Has.Count.EqualTo(1));

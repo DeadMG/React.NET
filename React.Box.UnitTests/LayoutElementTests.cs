@@ -1,10 +1,9 @@
 using NUnit.Framework;
-using React.Box;
 using React.Core;
-using React.UnitTests.Fakes;
-using static React.UnitTests.Fakes.Rendering;
+using React.Core.Mocks;
+using static React.Core.Mocks.Rendering;
 
-namespace React.UnitTests.ReactBox
+namespace React.Box.UnitTests
 {
     public class LayoutElementTests
     {
@@ -19,7 +18,7 @@ namespace React.UnitTests.ReactBox
         [Test]
         public void StretchElementFillsItsBoundsWhateverItsChildUses()
         {
-            var child = new FakeElement(1, 1);
+            var child = new MockElement(1, 1);
 
             var state = new StretchElement(child).Update(null, Context(), bounds);
 
@@ -31,8 +30,8 @@ namespace React.UnitTests.ReactBox
         public void StretchElementWorksWithoutAChild()
         {
             var state = new StretchElement(null).Update(null, Context(), bounds);
-            state.FireEvents(new FakeEvent());
-            state.Render(new FakeRenderer());
+            state.FireEvents(new MockEvent());
+            state.Render(new MockRenderer());
 
             AssertBounds(state.BoundingBox, 10, 20, 100, 200);
         }
@@ -40,7 +39,7 @@ namespace React.UnitTests.ReactBox
         [Test]
         public void StretchElementPassesStateEventsAndRenderingToItsChild()
         {
-            var child = new FakeElement();
+            var child = new MockElement();
             var element = new StretchElement(child);
 
             AssertPassedOn(element, child);
@@ -49,8 +48,8 @@ namespace React.UnitTests.ReactBox
         [Test]
         public void OverlayElementIsTheSizeOfItsChild()
         {
-            var child = new FakeElement(30, 40);
-            var overlay = new FakeElement(50, 60);
+            var child = new MockElement(30, 40);
+            var overlay = new MockElement(50, 60);
 
             var state = new OverlayElement(new OverlayElementProps(child, overlay)).Update(null, Context(), bounds);
 
@@ -62,16 +61,16 @@ namespace React.UnitTests.ReactBox
         [Test]
         public void OverlayElementPassesStateEventsAndRenderingToBothChildren()
         {
-            var child = new FakeElement();
-            var overlay = new FakeElement();
+            var child = new MockElement();
+            var overlay = new MockElement();
 
             AssertPassedOn(new OverlayElement(new OverlayElementProps(child, overlay)), child, overlay);
         }
 
-        private static void AssertPassedOn(IElement element, params FakeElement[] children)
+        private static void AssertPassedOn(IElement element, params MockElement[] children)
         {
-            var renderer = new FakeRenderer();
-            var @event = new FakeEvent();
+            var renderer = new MockRenderer();
+            var @event = new MockEvent();
 
             var state = element.Update(element.Update(null, Context(), bounds), Context(), bounds);
             state.FireEvents(@event);

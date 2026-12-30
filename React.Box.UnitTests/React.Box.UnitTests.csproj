@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\React.Box\React.Box.csproj" />
+    <ProjectReference Include="..\React.Core\React.Core.csproj" />
+    <ProjectReference Include="..\React.Core.Mocks\React.Core.Mocks.csproj" />
+  </ItemGroup>
+
+</Project>

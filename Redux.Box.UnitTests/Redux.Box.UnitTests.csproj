@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Redux.Box\Redux.Box.csproj" />
+    <ProjectReference Include="..\Redux.Core\Redux.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,12 +1,11 @@
 using NUnit.Framework;
-using React.Box;
 using React.Core;
-using React.UnitTests.Fakes;
+using React.Core.Mocks;
 using System;
 using System.Linq;
-using static React.UnitTests.Fakes.Rendering;
+using static React.Core.Mocks.Rendering;
 
-namespace React.UnitTests.ReactBox
+namespace React.Box.UnitTests
 {
     public class LineTests
     {
@@ -24,8 +23,8 @@ namespace React.UnitTests.ReactBox
         [Test]
         public void HorizontalChildrenAreLaidOutLeftToRight()
         {
-            var first = new FakeElement(30, 40);
-            var second = new FakeElement(5, 60);
+            var first = new MockElement(30, 40);
+            var second = new MockElement(5, 60);
 
             var state = Horizontal(first, second).Update(null, Context(), bounds);
 
@@ -37,8 +36,8 @@ namespace React.UnitTests.ReactBox
         [Test]
         public void VerticalChildrenAreLaidOutTopToBottom()
         {
-            var first = new FakeElement(30, 40);
-            var second = new FakeElement(5, 60);
+            var first = new MockElement(30, 40);
+            var second = new MockElement(5, 60);
 
             var state = Vertical(first, second).Update(null, Context(), bounds);
 
@@ -50,10 +49,10 @@ namespace React.UnitTests.ReactBox
         [Test]
         public void NullChildrenTakeNoSpaceAndAreNotRendered()
         {
-            var child = new FakeElement(30, 40);
+            var child = new MockElement(30, 40);
 
             var state = Horizontal(null, child, null).Update(null, Context(), bounds);
-            state.Render(new FakeRenderer());
+            state.Render(new MockRenderer());
 
             AssertBounds(child.LastState.AvailableBounds, 10, 20, 100, 200);
             AssertBounds(state.BoundingBox, 10, 20, 30, 40);
@@ -63,7 +62,7 @@ namespace React.UnitTests.ReactBox
         [Test]
         public void ChildrenKeepTheirStateByPosition()
         {
-            var children = new[] { new FakeElement(), new FakeElement() };
+            var children = new[] { new MockElement(), new MockElement() };
 
             var original = Horizontal(children).Update(null, Context(), bounds);
             Horizontal(children).Update(original, Context(), bounds);
@@ -78,9 +77,9 @@ namespace React.UnitTests.ReactBox
         [Test]
         public void RemovingTheLastChildKeepsTheStateOfTheOthers()
         {
-            var first = new FakeElement();
+            var first = new MockElement();
 
-            var original = Horizontal(first, new FakeElement()).Update(null, Context(), bounds);
+            var original = Horizontal(first, new MockElement()).Update(null, Context(), bounds);
             Horizontal(first).Update(original, Context(), bounds);
 
             Assert.That(first.States[1].Existing, Is.SameAs(first.States[0]));
@@ -89,9 +88,9 @@ namespace React.UnitTests.ReactBox
         [Test]
         public void StateOfADifferentKindOfElementIsIgnored()
         {
-            var child = new FakeElement();
+            var child = new MockElement();
 
-            Horizontal(child).Update(new FakeElement().Update(null, Context(), bounds), Context(), bounds);
+            Horizontal(child).Update(new MockElement().Update(null, Context(), bounds), Context(), bounds);
 
             Assert.That(child.LastState.Existing, Is.Null);
         }
@@ -99,9 +98,9 @@ namespace React.UnitTests.ReactBox
         [Test]
         public void EventsAndRenderingReachEveryChild()
         {
-            var children = new[] { new FakeElement(), new FakeElement() };
-            var renderer = new FakeRenderer();
-            var @event = new FakeEvent();
+            var children = new[] { new MockElement(), new MockElement() };
+            var renderer = new MockRenderer();
+            var @event = new MockEvent();
 
             var state = Horizontal(children).Update(null, Context(), bounds);
             state.FireEvents(@event);
@@ -117,9 +116,9 @@ namespace React.UnitTests.ReactBox
         [Test]
         public void EventsSkipNullChildren()
         {
-            var child = new FakeElement();
+            var child = new MockElement();
 
-            Horizontal(null, child).Update(null, Context(), bounds).FireEvents(new FakeEvent());
+            Horizontal(null, child).Update(null, Context(), bounds).FireEvents(new MockEvent());
 
             Assert.That(child.LastState.Events, Has.Count.EqualTo(1));
         }
@@ -127,8 +126,8 @@ namespace React.UnitTests.ReactBox
         [Test]
         public void AddingAChildKeepsTheStateOfTheOthers()
         {
-            var first = new FakeElement();
-            var added = new FakeElement();
+            var first = new MockElement();
+            var added = new MockElement();
 
             var original = Horizontal(first).Update(null, Context(), bounds);
             Horizontal(first, added).Update(original, Context(), bounds);

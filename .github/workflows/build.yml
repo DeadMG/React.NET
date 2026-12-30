@@ -26,4 +26,4 @@ jobs:
         run: dotnet build React.sln --no-restore --configuration Release
 
       - name: Test
-        run: dotnet test --project React.UnitTests/React.UnitTests.csproj --no-build --configuration Release
+        run: dotnet test --solution React.sln --no-build --configuration Release

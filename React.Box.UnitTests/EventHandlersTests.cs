@@ -1,10 +1,9 @@
 using NUnit.Framework;
-using React.Box;
 using React.Core;
-using React.UnitTests.Fakes;
+using React.Core.Mocks;
 using System.Collections.Generic;
 
-namespace React.UnitTests.ReactBox
+namespace React.Box.UnitTests
 {
     public class EventHandlersTests
     {
@@ -18,7 +17,7 @@ namespace React.UnitTests.ReactBox
             new EventHandlers()
                 .Add<KeyboardEvent>(key => seen.Add(key.KeyName))
                 .Add<MouseMoveEvent>(move => seen.Add($"{move.X},{move.Y}"))
-                .Execute(new IEvent[] { Key("a"), new MouseMoveEvent { X = 1, Y = 2 }, new FakeEvent(), Key("b") });
+                .Execute(new IEvent[] { Key("a"), new MouseMoveEvent { X = 1, Y = 2 }, new MockEvent(), Key("b") });
 
             Assert.That(seen, Is.EqualTo(new[] { "a", "1,2", "b" }));
         }
@@ -29,7 +28,7 @@ namespace React.UnitTests.ReactBox
             var result = new EventHandlers<string>()
                 .Add<KeyboardEvent>((state, key) => state + key.KeyName)
                 .Add<MouseMoveEvent>((state, move) => $"({state})")
-                .Execute("s", new IEvent[] { Key("a"), new MouseMoveEvent { X = 1, Y = 2 }, new FakeEvent(), Key("b") });
+                .Execute("s", new IEvent[] { Key("a"), new MouseMoveEvent { X = 1, Y = 2 }, new MockEvent(), Key("b") });
 
             Assert.That(result, Is.EqualTo("(sa)b"));
         }
@@ -41,7 +40,7 @@ namespace React.UnitTests.ReactBox
 
             var result = new EventHandlers<object>()
                 .Add<KeyboardEvent>((existing, key) => new object())
-                .Execute(state, new IEvent[] { new FakeEvent() });
+                .Execute(state, new IEvent[] { new MockEvent() });
 
             Assert.That(result, Is.SameAs(state));
         }
