@@ -16,7 +16,6 @@ namespace React.Box
 
         private IElementState currentElementState;
         private HashSet<IDisposable> currentDisposables;
-        private Bounds currentBounds;
 
         private class Update
         {
