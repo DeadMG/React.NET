@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace React.Core.Mocks
 {
     /// <summary>Lays text out on one line, with every character <see cref="CharacterWidth"/> wide.</summary>

@@ -1,5 +1,4 @@
-﻿using React.Box;
-using React.Core;
+﻿using React.Core;
 using SharpDX;
 using SharpDX.Direct2D1;
 using SharpDX.DXGI;

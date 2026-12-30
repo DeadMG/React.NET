@@ -3,7 +3,6 @@ using React.Core;
 using React.Core.Mocks;
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using static React.Core.Mocks.Rendering;
 
 namespace React.Box.UnitTests

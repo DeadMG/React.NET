@@ -1,5 +1,4 @@
 ﻿using React.Core;
-using System.Collections.Generic;
 
 namespace React.DirectRenderer
 {

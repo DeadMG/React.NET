@@ -1,6 +1,5 @@
 ﻿using React.Core;
 using System;
-using System.Collections.Generic;
 
 namespace React.Box
 {

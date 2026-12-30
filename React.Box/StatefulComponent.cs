@@ -1,5 +1,4 @@
 ﻿using React.Core;
-using System;
 using System.Threading.Tasks;
 
 namespace React.Box

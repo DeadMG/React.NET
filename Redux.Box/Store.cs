@@ -1,5 +1,5 @@
-﻿using System;
-using Redux.Core;
+﻿using Redux.Core;
+using System;
 
 namespace Redux.Box
 {
