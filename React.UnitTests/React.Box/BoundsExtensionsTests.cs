@@ -16,7 +16,7 @@ namespace React.UnitTests.ReactBox
         [TestCase(50, 221, false)]
         public void IsInBoundsChecksBothAxes(int x, int y, bool expected)
         {
-            Assert.That(new Bounds(10, 20, 100, 200).IsInBounds(new MouseState(x, y, false)), Is.EqualTo(expected));
+            Assert.That(new Bounds(10, 20, 100, 200).IsInBounds(x, y), Is.EqualTo(expected));
         }
 
         [Test]

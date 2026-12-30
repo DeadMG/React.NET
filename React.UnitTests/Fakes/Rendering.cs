@@ -16,6 +16,12 @@ namespace React.UnitTests.Fakes
             return new RenderContext(new FakeRenderer(), componentContext ?? new FakeComponentContext(), updateContext ?? new FakeUpdateContext(), new HashSet<IDisposable>());
         }
 
+        /// <summary>Fires events that arrived in the same frame.</summary>
+        public static void FireEvents(this ICanFireEvents target, params IEvent[] events)
+        {
+            target.FireEvents(new FrameEvents { Events = events });
+        }
+
         public static void AssertBounds(Bounds actual, int x, int y, int width, int height)
         {
             Assert.That((actual.X, actual.Y, actual.Width, actual.Height), Is.EqualTo((x, y, width, height)));

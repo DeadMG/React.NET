@@ -16,7 +16,6 @@ namespace React.UnitTests.ReactBox
     {
         private class TextBox
         {
-            private readonly FakeUpdateContext updates = new FakeUpdateContext();
             private TextState text;
             private IElementState state;
 
@@ -33,31 +32,33 @@ namespace React.UnitTests.ReactBox
             {
                 get
                 {
-                    var context = Context(updateContext: updates);
                     var component = new ControlledTextBox(CreateProps());
-                    return (TextElement)component.Render(CreateProps(), new ControlledTextBoxState(), context.Context);
+                    return (TextElement)component.Render(CreateProps(), new FakeComponentContext());
                 }
             }
 
             private ControlledTextBoxProps CreateProps() => new ControlledTextBoxProps(text, newText => { text = newText; ++Changes; });
 
+            /// <summary>Fires each event in a frame of its own.</summary>
             public TextBox Fire(params IEvent[] events)
             {
-                foreach (var @event in events)
-                {
-                    state.FireEvents(@event);
-                    updates.RunPending();
-                    Update();
-                }
+                foreach (var @event in events) FireInOneFrame(@event);
                 return this;
             }
 
-            public TextBox Press(string key) => Fire(new KeyboardEvent(key, null, true));
-            public TextBox Type(string value) => Fire(new KeyboardEvent(value, value, true));
+            public TextBox FireInOneFrame(params IEvent[] events)
+            {
+                state.FireEvents(events);
+                Update();
+                return this;
+            }
+
+            public TextBox Press(string key) => Fire(Key(key));
+            public TextBox Type(string value) => Fire(Character(value));
 
             private void Update()
             {
-                state = ControlledTextBox.CreateElement(CreateProps()).Update(state, Context(updateContext: updates), new Bounds(0, 0, 1000, 1000));
+                state = ControlledTextBox.CreateElement(CreateProps()).Update(state, Context(), new Bounds(0, 0, 1000, 1000));
             }
 
             private static TextState Parse(string contents)
@@ -69,13 +70,22 @@ namespace React.UnitTests.ReactBox
                     var selected = i % 2 == 1;
                     if (selected || parts[i].Length != 0) pieces.Add(new TextPiece(parts[i], selected));
                 }
-                return new TextState(pieces);
+                return new TextState(pieces, null);
             }
         }
 
-        private static MouseState At(int textIndex, bool down) => new MouseState(textIndex * FakeRenderer.CharacterWidth, 5, down);
-        private static MouseState Outside(bool down) => new MouseState(5, 500, down);
-        private static ChangeEvent<MouseState> Mouse(MouseState from, MouseState to) => new ChangeEvent<MouseState>(from, to);
+        private static KeyboardEvent Key(string name) => new KeyboardEvent(name, null, true);
+        private static KeyboardEvent Character(string value) => new KeyboardEvent(value, value, true);
+
+        private static MouseButtonEvent Press(int textIndex) => Button(textIndex, MouseButtonState.Down);
+        private static MouseButtonEvent Release(int textIndex) => Button(textIndex, MouseButtonState.Up);
+        private static MouseButtonEvent PressOutside() => new MouseButtonEvent(5, 500, MouseButton.Primary, MouseButtonState.Down);
+        private static MouseMoveEvent MoveTo(int textIndex) => new MouseMoveEvent { X = textIndex * FakeRenderer.CharacterWidth, Y = 5 };
+
+        private static MouseButtonEvent Button(int textIndex, MouseButtonState state, MouseButton button = MouseButton.Primary)
+        {
+            return new MouseButtonEvent(textIndex * FakeRenderer.CharacterWidth, 5, button, state);
+        }
 
         [TestCase("[]", "x[]")]
         [TestCase("ab[]", "abx[]")]
@@ -180,12 +190,55 @@ namespace React.UnitTests.ReactBox
             Assert.That(new TextBox("a[]").Press("F1").Changes, Is.EqualTo(0));
         }
 
+        [Test]
+        public void KeysInOneFrameApplyInOrderAsOneChange()
+        {
+            var textBox = new TextBox("a[]b").FireInOneFrame(Character("x"), Character("y"), Key("Left"), Character("z"));
+
+            Assert.That(textBox.Contents, Is.EqualTo("axz[]yb"));
+            Assert.That(textBox.Changes, Is.EqualTo(1));
+        }
+
+        [TestCase("a[]", "Left", "Left", "[]a")]
+        [TestCase("[]a", "Right", "Right", "a[]")]
+        [TestCase("a[]", "Backspace", "Left", "[]")]
+        [TestCase("[]a", "Delete", "Right", "[]")]
+        public void KeysInOneFrameCanReachTheEndsOfTheText(string before, string first, string second, string after)
+        {
+            Assert.That(new TextBox(before).FireInOneFrame(Key(first), Key(second)).Contents, Is.EqualTo(after));
+        }
+
         [TestCase(0, "[]abcd")]
         [TestCase(2, "ab[]cd")]
         [TestCase(4, "abcd[]")]
         public void ClickingPlacesTheCaret(int index, string after)
         {
-            Assert.That(new TextBox("a[bc]d").Fire(Mouse(At(index, false), At(index, true))).Contents, Is.EqualTo(after));
+            Assert.That(new TextBox("a[bc]d").Fire(Press(index), Release(index)).Contents, Is.EqualTo(after));
+        }
+
+        [TestCase(0, "Left", "[]abcd")]
+        [TestCase(4, "Right", "abcd[]")]
+        public void ArrowKeysStopAtTheEndsAfterClickingThere(int index, string key, string after)
+        {
+            Assert.That(new TextBox("abcd").Fire(Press(index), Release(index), Key(key)).Contents, Is.EqualTo(after));
+        }
+
+        [Test]
+        public void OnlyThePrimaryButtonPlacesTheCaret()
+        {
+            Assert.That(new TextBox("a[bc]d").Fire(Button(0, MouseButtonState.Down, MouseButton.Secondary)).Changes, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void AClickAndAKeyInOneFrameBothApply()
+        {
+            Assert.That(new TextBox("abcd[]").FireInOneFrame(Press(2), Release(2), Character("x")).Contents, Is.EqualTo("abx[]cd"));
+        }
+
+        [Test]
+        public void ClickingPastTextRemovedInTheSameFramePlacesTheCaretAtTheEnd()
+        {
+            Assert.That(new TextBox("abcd[]").FireInOneFrame(Key("Backspace"), Press(4)).Contents, Is.EqualTo("abc[]"));
         }
 
         [TestCase(1, 3, "a[bc]d")]
@@ -193,46 +246,44 @@ namespace React.UnitTests.ReactBox
         [TestCase(0, 4, "[abcd]")]
         public void DraggingSelectsInEitherDirection(int start, int end, string after)
         {
-            var textBox = new TextBox("abcd").Fire(
-                Mouse(At(start, false), At(start, true)),
-                Mouse(At(start, true), At(end, true)),
-                Mouse(At(end, true), At(end, false)));
-
-            Assert.That(textBox.Contents, Is.EqualTo(after));
+            Assert.That(new TextBox("abcd").Fire(Press(start), MoveTo(end), Release(end)).Contents, Is.EqualTo(after));
+            Assert.That(new TextBox("abcd").FireInOneFrame(Press(start), MoveTo(end), Release(end)).Contents, Is.EqualTo(after));
         }
 
         [Test]
         public void DraggingBackAcrossTheStartKeepsTheOriginalAnchor()
         {
-            var textBox = new TextBox("abcd").Fire(
-                Mouse(At(2, false), At(2, true)),
-                Mouse(At(2, true), At(4, true)),
-                Mouse(At(4, true), At(1, true)));
+            Assert.That(new TextBox("abcd").Fire(Press(2), MoveTo(4), MoveTo(1)).Contents, Is.EqualTo("a[b]cd"));
+        }
 
-            Assert.That(textBox.Contents, Is.EqualTo("a[b]cd"));
+        [Test]
+        public void DraggingEndsWhenTheButtonIsReleased()
+        {
+            Assert.That(new TextBox("abcd").Fire(Press(1), MoveTo(2), Release(2), MoveTo(4)).Contents, Is.EqualTo("a[b]cd"));
+        }
+
+        [Test]
+        public void RemovingTextWhileDraggingKeepsTheSelectionInsideTheText()
+        {
+            Assert.That(new TextBox("abcd").Fire(Press(4), Key("Backspace"), MoveTo(1)).Contents, Is.EqualTo("a[bc]"));
         }
 
         [Test]
         public void MovingTheMouseWithoutTheButtonChangesNothing()
         {
-            Assert.That(new TextBox("a[bc]d").Fire(Mouse(At(0, false), At(3, false))).Changes, Is.EqualTo(0));
+            Assert.That(new TextBox("a[bc]d").Fire(MoveTo(3)).Changes, Is.EqualTo(0));
         }
 
         [Test]
         public void DraggingInFromOutsideSelectsNothing()
         {
-            var textBox = new TextBox("abcd").Fire(
-                Mouse(Outside(false), Outside(true)),
-                Mouse(Outside(true), At(1, true)),
-                Mouse(At(1, true), At(3, true)));
-
-            Assert.That(textBox.Contents, Is.EqualTo("abcd"));
+            Assert.That(new TextBox("abcd").Fire(PressOutside(), MoveTo(1), MoveTo(3)).Contents, Is.EqualTo("abcd"));
         }
 
         [Test]
         public void ClickingOutsideClearsTheSelection()
         {
-            Assert.That(new TextBox("a[bc]d").Fire(Mouse(Outside(false), Outside(true))).Contents, Is.EqualTo("abcd"));
+            Assert.That(new TextBox("a[bc]d").Fire(PressOutside()).Contents, Is.EqualTo("abcd"));
         }
 
         [Test]

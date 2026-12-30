@@ -39,31 +39,15 @@ namespace React.UnitTests.ReactRedux
         }
 
         [Test]
-        public void ChildrenSeeANewStateOnlyOnceItsChangeEventArrives()
+        public void ChildrenAlwaysSeeTheCurrentStoreState()
         {
             var state = Update(null);
+
             store.Dispatch("changed");
-
-            state = Update(state);
-            Assert.That(ReduxContext.State, Is.EqualTo("initial"));
-
-            state.FireEvents(new ChangeEvent<string>("initial", "changed"));
             Assert.That(ReduxContext.State, Is.EqualTo("changed"));
 
             Update(state);
             Assert.That(ReduxContext.State, Is.EqualTo("changed"));
-        }
-
-        [Test]
-        public void ChildrenAlreadySeeTheNewStateWhenTheChangeEventReachesThem()
-        {
-            var state = Update(null);
-            string seen = null;
-            child.LastState.OnEvent = _ => seen = ReduxContext.State;
-
-            state.FireEvents(new ChangeEvent<string>("initial", "changed"));
-
-            Assert.That(seen, Is.EqualTo("changed"));
         }
 
         [Test]
