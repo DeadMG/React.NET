@@ -31,7 +31,7 @@ namespace React.UnitTests.ReactBox
         public void StretchElementWorksWithoutAChild()
         {
             var state = new StretchElement(null).Update(null, Context(), bounds);
-            state.FireEvents(new[] { new FakeEvent() });
+            state.FireEvents(new FakeEvent());
             state.Render(new FakeRenderer());
 
             AssertBounds(state.BoundingBox, 10, 20, 100, 200);
@@ -74,7 +74,7 @@ namespace React.UnitTests.ReactBox
             var @event = new FakeEvent();
 
             var state = element.Update(element.Update(null, Context(), bounds), Context(), bounds);
-            state.FireEvents(new[] { @event });
+            state.FireEvents(@event);
             state.Render(renderer);
 
             foreach (var child in children)

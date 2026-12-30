@@ -102,34 +102,6 @@ namespace React.UnitTests.ReactBox
         }
 
         [Test]
-        public async Task WithStateSeesEarlierStateChanges()
-        {
-            Update(null);
-
-            _ = props.Instances[0].SetState("changed");
-            var length = props.Instances[0].WithState(s => s.Length);
-            string seen = null;
-            var action = props.Instances[0].WithState(s => { seen = s; });
-            Assert.That(length.IsCompleted, Is.False);
-            updates.RunPending();
-
-            Assert.That(await length, Is.EqualTo("changed".Length));
-            await action;
-            Assert.That(seen, Is.EqualTo("changed"));
-        }
-
-        [Test]
-        public void WithStateReportsExceptionsThroughItsTask()
-        {
-            Update(null);
-
-            var task = props.Instances[0].WithState(new Func<string, int>(s => throw new FormatException()));
-            updates.RunPending();
-
-            Assert.That(() => task, Throws.TypeOf<FormatException>());
-        }
-
-        [Test]
         public void StateChangesGoToTheLatestUpdateContext()
         {
             var latest = new FakeUpdateContext();
@@ -146,7 +118,7 @@ namespace React.UnitTests.ReactBox
         public void PassesEventsAndRenderingToWhatItRendered()
         {
             var state = Update(null);
-            state.FireEvents(new[] { new FakeEvent() });
+            state.FireEvents(new FakeEvent());
             state.Render(new FakeRenderer());
 
             Assert.That(props.Child.LastState.Events, Has.Count.EqualTo(1));

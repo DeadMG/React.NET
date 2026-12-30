@@ -19,11 +19,13 @@ namespace React.Box
 
     public class TextState
     {
-        public TextState(List<TextPiece> pieces)
+        public TextState(List<TextPiece> pieces, int? selectionStartIndex)
         {
             this.TextPieces = pieces ?? new List<TextPiece>();
+            this.SelectionStartIndex = selectionStartIndex;
         }
         
+        public int? SelectionStartIndex { get; }
         public List<TextPiece> TextPieces { get; }
     }
 
@@ -31,7 +33,7 @@ namespace React.Box
     {
         public ControlledTextBoxProps(TextState textState, Action<TextState> onTextStateChange)
         {
-            this.TextState = textState ?? new TextState(null);
+            this.TextState = textState ?? new TextState(null, null);
             this.OnTextStateChange = onTextStateChange;
         }
 
@@ -40,45 +42,40 @@ namespace React.Box
 
     }
 
-    public class ControlledTextBoxState
-    {
-        public int? SelectionStartTextIndex { get; set; }
-    }
-
-    public class ControlledTextBox : StatefulComponent<ControlledTextBoxProps, ControlledTextBoxState, ControlledTextBox>
+    public class ControlledTextBox : StatelessComponent<ControlledTextBoxProps, ControlledTextBox>
     {
         public ControlledTextBox(ControlledTextBoxProps props)
-            : base(new ControlledTextBoxState { SelectionStartTextIndex = null })
         {
         }
 
-        public override IElement Render(ControlledTextBoxProps props, ControlledTextBoxState state, IComponentContext context)
+        public override IElement Render(ControlledTextBoxProps props, IComponentContext context)
         {
-            return new TextElement(new TextElementProps(Text(props)) { OnEvent = (e, s) => this.OnEvent(e, s, props, state) },
-                Selections(props).Select(p => RenderSelection(p)).ToArray());
+            return new TextElement(new TextElementProps(Text(props.TextState)) { OnEvent = (e, s) => this.OnEvent(e, s, props) },
+                Selections(props.TextState).Select(p => RenderSelection(p)).ToArray());
         }
 
-        private void OnEvent(IEvent @event, ITextElementState elementState, ControlledTextBoxProps props, ControlledTextBoxState state)
+        private void OnEvent(FrameEvents events, ITextElementState elementState, ControlledTextBoxProps props)
         {
-            if (@event is ChangeEvent<MouseState> mouseEvent)
-            {
-                this.OnTextMouse(mouseEvent, elementState, props, state);
-            }
-            if (@event is KeyboardEvent keyboardEvent)
-            {
-                this.OnTextKeyboard(keyboardEvent, props, state);
-            }
+            var newState = new EventHandlers<TextState>()
+                .Add<MouseButtonEvent>((existing, @event) => this.OnTextMouse(existing, @event, elementState))
+                .Add<KeyboardEvent>(this.OnKeyboardEvent)
+                .Add<MouseMoveEvent>((existing, @event) => this.OnMouseMove(existing, @event, elementState))
+                .Execute(props.TextState, events.Events);
+
+            if (newState == props.TextState) return;
+            
+            props.OnTextStateChange(newState);
         }
 
-        private string Text(ControlledTextBoxProps props)
+        private string Text(TextState state)
         {
-            return String.Join("", props.TextState.TextPieces.Select(p => p.Text));
+            return String.Join("", state.TextPieces.Select(p => p.Text));
         }
 
-        private IEnumerable<TextSelection> Selections(ControlledTextBoxProps props)
+        private IEnumerable<TextSelection> Selections(TextState state)
         {
             var index = 0;
-            foreach (var piece in props.TextState.TextPieces)
+            foreach (var piece in state.TextPieces)
             {
                 if (!piece.Selected)
                 {
@@ -219,78 +216,96 @@ namespace React.Box
             }
         }
 
-        private void OnTextKeyboard(KeyboardEvent keyboardEvent, ControlledTextBoxProps props, ControlledTextBoxState state)
+        private TextState OnKeyboardEvent(TextState existing, KeyboardEvent update)
         {
-            if (!keyboardEvent.WasUp) return;
+            if (!update.WasUp) return existing;
 
             // Control characters
-            var simplified = RemoveRedundantPieces(props.TextState.TextPieces).ToList();
-            if (keyboardEvent.KeyName.ToLower() == "backspace")
+            var simplified = RemoveRedundantPieces(existing.TextPieces).ToList();
+            if (update.KeyName.ToLower() == "backspace")
             {
-                props.OnTextStateChange(new TextState(RemoveSelectionOrAdjacentCharacters(true, simplified).ToList()));
-                return;
+                return new TextState(RemoveSelectionOrAdjacentCharacters(true, simplified).ToList(), existing.SelectionStartIndex);
             }
 
-            if (keyboardEvent.KeyName.ToLower() == "delete")
+            if (update.KeyName.ToLower() == "delete")
             {
-                props.OnTextStateChange(new TextState(RemoveSelectionOrAdjacentCharacters(false, simplified).ToList()));
-                return;
+                return new TextState(RemoveSelectionOrAdjacentCharacters(false, simplified).ToList(), existing.SelectionStartIndex);
             }
 
-            if (keyboardEvent.KeyName.ToLower() == "left")
+            if (update.KeyName.ToLower() == "left")
             {
-                if (!props.TextState.TextPieces.Any(p => p.Selected)) return;
-                var replaced = RemoveRedundantPieces(CollapseToFirstSelection(simplified)).ToList();
-                props.OnTextStateChange(new TextState(replaced));
-                return;
+                if (!existing.TextPieces.Any(p => p.Selected)) return existing;
+                var replaced = CollapseToFirstSelection(simplified).ToList();
+                return new TextState(replaced, existing.SelectionStartIndex);
             }
 
-            if (keyboardEvent.KeyName.ToLower() == "right")
+            if (update.KeyName.ToLower() == "right")
             {
-                if (!props.TextState.TextPieces.Any(p => p.Selected)) return;
-                var replaced = RemoveRedundantPieces(CollapseToLastSelection(simplified)).ToList();
-                props.OnTextStateChange(new TextState(replaced));
-                return;
+                if (!existing.TextPieces.Any(p => p.Selected)) return existing;
+                var replaced = CollapseToLastSelection(simplified).ToList();
+                return new TextState(replaced, existing.SelectionStartIndex);
             }
 
-            if (keyboardEvent.TextValue == null) return;
+            if (update.TextValue == null) return existing;
 
-            props.OnTextStateChange(new TextState(ReplaceSelection(keyboardEvent.TextValue, props.TextState.TextPieces).ToList()));
+            return new TextState(ReplaceSelection(update.TextValue, existing.TextPieces).ToList(), existing.SelectionStartIndex);
         }
 
-        private void OnTextMouse(ChangeEvent<MouseState> clickEvent, ITextElementState elementState, ControlledTextBoxProps props, ControlledTextBoxState state)
+        private TextState OnMouseMove(TextState existing, MouseMoveEvent moveEvent, ITextElementState elementState)
         {
-            var originalTextIndex = elementState.GetTextIndex(clickEvent.OriginalState.X, clickEvent.OriginalState.Y);
-            var newTextIndex = elementState.GetTextIndex(clickEvent.NewState.X, clickEvent.NewState.Y);
-            if (!originalTextIndex.HasValue || !newTextIndex.HasValue)
-            {
-                if (!clickEvent.OriginalState.LeftButtonDown && clickEvent.NewState.LeftButtonDown && props.TextState.TextPieces.Any(p => p.Selected && p.Text.Length != 0))
+            var newTextIndex = elementState.GetTextIndex(moveEvent.X, moveEvent.Y);
+            if (!newTextIndex.HasValue || !existing.SelectionStartIndex.HasValue) return existing;
+
+            var selectionStartIndex = Clamp(Math.Min(existing.SelectionStartIndex.Value, newTextIndex.Value), existing);
+            var selectionEndIndex = Clamp(Math.Max(existing.SelectionStartIndex.Value, newTextIndex.Value), existing);
+            return new TextState(new List<TextPiece>
                 {
-                    props.OnTextStateChange(new TextState(new List<TextPiece> { new TextPiece(Text(props), false) }));
+                    new TextPiece(Text(existing).Substring(0, selectionStartIndex), false),
+                    new TextPiece(Text(existing).Substring(selectionStartIndex, selectionEndIndex - selectionStartIndex), true),
+                    new TextPiece(Text(existing).Substring(selectionEndIndex), false)
+                }, existing.SelectionStartIndex);
+        }
+
+        private TextState OnTextMouse(TextState existing, MouseButtonEvent clickEvent, ITextElementState elementState)
+        {
+            if (clickEvent.Button != MouseButton.Primary) return existing;
+
+            var newTextIndex = Clamp(elementState.GetTextIndex(clickEvent.X, clickEvent.Y), existing);
+
+            if (clickEvent.State == MouseButtonState.Down)
+            {
+                if (newTextIndex == null)
+                {
+                    // User clicked outside.
+                    return new TextState(new List<TextPiece> { new TextPiece(Text(existing), false) }, null);
                 }
-                return;
-            }
-            if (!clickEvent.OriginalState.LeftButtonDown && clickEvent.NewState.LeftButtonDown)
-            {
-                this.SetState(new ControlledTextBoxState { SelectionStartTextIndex = newTextIndex.Value });
-                
-                props.OnTextStateChange(new TextState(new List<TextPiece> {
-                    new TextPiece(Text(props).Substring(0, newTextIndex.Value), false),
+
+                // User clicked inside. Set caret and start dragging there.
+                return new TextState(new List<TextPiece> {
+                    new TextPiece(Text(existing).Substring(0, newTextIndex.Value), false),
                     new TextPiece("", true),
-                    new TextPiece(Text(props).Substring(newTextIndex.Value), false)
-                }));
+                    new TextPiece(Text(existing).Substring(newTextIndex.Value), false)
+                }, newTextIndex.Value);
             }
-            if (clickEvent.OriginalState.LeftButtonDown && clickEvent.NewState.LeftButtonDown && state.SelectionStartTextIndex.HasValue)
+
+            // Materialise the caret wherever it is now.
+            if (existing.SelectionStartIndex.HasValue)
             {
-                var selectionStartIndex = Math.Min(state.SelectionStartTextIndex.Value, newTextIndex.Value);
-                var selectionEndIndex = Math.Max(state.SelectionStartTextIndex.Value, newTextIndex.Value);
-                props.OnTextStateChange(new TextState(new List<TextPiece>
-                {
-                    new TextPiece(Text(props).Substring(0, selectionStartIndex), false),
-                    new TextPiece(Text(props).Substring(selectionStartIndex, selectionEndIndex - selectionStartIndex), true),
-                    new TextPiece(Text(props).Substring(selectionEndIndex), false)
-                }));
+                return new TextState(existing.TextPieces, null);
             }
+
+            return existing;
+        }
+
+        private int Clamp(int location, TextState state)
+        {
+            return Math.Clamp(location, 0, Text(state).Length);
+        }
+
+        private int? Clamp(int? location, TextState state)
+        {
+            if (location == null) return null;
+            return Clamp(location.Value, state);
         }
 
         private TextuallyPositionedChild RenderSelection(TextSelection selection)

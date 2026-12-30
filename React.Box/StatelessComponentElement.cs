@@ -54,7 +54,7 @@ namespace React.Box
             renderResult?.Render(r);
         }
 
-        public void FireEvents(IReadOnlyList<IEvent> events)
+        public void FireEvents(FrameEvents events)
         {
             renderResult.FireEvents(events);
         }

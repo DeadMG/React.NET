@@ -22,7 +22,7 @@ namespace React.DirectRenderer
             format = existing?.format ?? new SharpDX.DirectWrite.TextFormat(Renderer.AssertRendererType(context.Renderer).fontFactory, "Times New Roman", 18);
             layout = new SharpDX.DirectWrite.TextLayout(Renderer.AssertRendererType(context.Renderer).fontFactory, element.Props.Text, format, bounds.Width, bounds.Height);
             textBrush = existing?.textBrush ?? new SharpDX.Direct2D1.SolidColorBrush(Renderer.AssertRendererType(context.Renderer).d2dTarget, new RawColor4(1, 1, 1, 1));
-            BoundingBox = new Bounds(x: bounds.X, y: bounds.Y, width: (int)layout.Metrics.WidthIncludingTrailingWhitespace, height: (int)layout.Metrics.Height);
+            BoundingBox = new Bounds(x: bounds.X, y: bounds.Y, width: (int)Math.Ceiling(layout.Metrics.WidthIncludingTrailingWhitespace), height: (int)Math.Ceiling(layout.Metrics.Height));
 
             context.Disposables.Add(format);
             context.Disposables.Add(layout);
@@ -34,10 +34,17 @@ namespace React.DirectRenderer
                 var locations = layout.HitTestTextRange(child.Location.StartIndex, child.Location.EndIndex - child.Location.StartIndex, BoundingBox.X, BoundingBox.Y);
                 foreach(var location in locations)
                 {
-                    childStates.Add(child.Child.Update(null, context, new Bounds(x: (int)location.Left, y: (int)location.Top, width: (int)location.Width, height: (int)location.Height)));
+                    childStates.Add(child.Child.Update(null, context, new Bounds(x: LocationToPixel(location.Left, true), y: LocationToPixel(location.Top, true), width: LocationToPixel(location.Width, false), height: LocationToPixel(location.Height, false))));
                 }
             }
             children = childStates;
+        }
+
+        private int LocationToPixel(float location, bool floor)
+        {
+            var offset = Math.Abs(Math.Round(location) - location);
+            if (offset < 0.1) return (int)Math.Round(location); // User probably can't perceive this anyway.
+            return floor ? (int)Math.Floor(location) : (int)Math.Ceiling(location);
         }
 
         public Bounds BoundingBox { get; }
@@ -49,13 +56,10 @@ namespace React.DirectRenderer
                 child.Render(r);
         }
 
-        public void FireEvents(IReadOnlyList<IEvent> events)
+        public void FireEvents(FrameEvents events)
         {
             if (props.OnEvent == null) return;
-            foreach (var @event in events)
-            {
-                props.OnEvent(@event, this);
-            }
+            props.OnEvent(events, this);
         }
 
         public int? GetTextIndex(int x, int y)

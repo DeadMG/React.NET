@@ -44,7 +44,7 @@ namespace React.UnitTests.Fakes
         public RenderContext Context { get; }
         public Bounds BoundingBox { get; protected set; }
 
-        public virtual void FireEvents(IReadOnlyList<IEvent> events)
+        public virtual void FireEvents(FrameEvents events)
         {
         }
 
@@ -64,9 +64,9 @@ namespace React.UnitTests.Fakes
             BoundingBox = new Bounds(bounds.X, bounds.Y, props.Text.Length * FakeRenderer.CharacterWidth, FakeRenderer.LineHeight);
         }
 
-        public override void FireEvents(IReadOnlyList<IEvent> events)
+        public override void FireEvents(FrameEvents events)
         {
-            foreach (var @event in events) props.OnEvent?.Invoke(@event, this);
+            props.OnEvent?.Invoke(events, this);
         }
 
         public int? GetTextIndex(int x, int y)

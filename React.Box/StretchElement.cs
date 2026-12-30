@@ -25,7 +25,7 @@ namespace React.Box
 
         public Bounds BoundingBox { get; set; }
 
-        public void FireEvents(IReadOnlyList<IEvent> events)
+        public void FireEvents(FrameEvents events)
         {
             nestedState?.FireEvents(events);
         }

@@ -1,6 +1,5 @@
 ﻿using React.Core;
 using SharpDX.Direct2D1;
-using System.Collections.Generic;
 
 namespace React.DirectRenderer
 {
@@ -44,7 +43,7 @@ namespace React.DirectRenderer
 
         public Bounds BoundingBox => bounds;
 
-        public void FireEvents(IReadOnlyList<IEvent> events)
+        public void FireEvents(FrameEvents events)
         {
         }
 

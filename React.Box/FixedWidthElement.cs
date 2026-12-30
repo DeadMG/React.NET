@@ -1,5 +1,4 @@
 ﻿using React.Core;
-using System.Collections.Generic;
 
 namespace React.Box
 {
@@ -27,7 +26,7 @@ namespace React.Box
 
         public Bounds BoundingBox { get; }
 
-        public void FireEvents(IReadOnlyList<IEvent> events)
+        public void FireEvents(FrameEvents events)
         {
         }
 

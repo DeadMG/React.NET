@@ -20,7 +20,7 @@ namespace React.Application
         private IElement RenderContents(StoreState state, Action<StoreState> dispatch)
         {
             return new Line(new LineProps(LineDirection.Vertical),
-                new TextElement(new TextElementProps("DirectReact Sample")),
+                new TextElement(new TextElementProps("React.NET sample")),
                 MenuComponent.CreateElement(null),
                 new Line(new LineProps(LineDirection.Horizontal),
                     ProjectViewerComponent.CreateElement(null),
@@ -35,14 +35,21 @@ namespace React.Application
             return ControlledTextBox.CreateElement(new ControlledTextBoxProps(state.TextBoxState, onTextStateChange: sel => dispatch(new StoreState { Clicked = state.Clicked, TextBoxState = sel })));
         }
 
-        private void TextClicked(IEvent e, IElementState element, StoreState state, Action<StoreState> dispatch)
+        private void TextClicked(FrameEvents events, IElementState element, StoreState state, Action<StoreState> dispatch)
         {
-            if (!(e is ChangeEvent<MouseState> mouse)) return;
+            var clicked = new EventHandlers<bool>()
+                .Add<MouseButtonEvent>((clicked, mouse) =>
+                {
+                    if (mouse.Button != MouseButton.Primary || mouse.State != MouseButtonState.Up) return clicked;
+                    if (!element.BoundingBox.IsInBounds(mouse.X, mouse.Y)) return clicked;
 
-            if (mouse.OriginalState.LeftButtonDown && !mouse.NewState.LeftButtonDown && element.BoundingBox.IsInBounds(mouse.NewState))
-            {
-                dispatch(new StoreState { Clicked = !state.Clicked, TextBoxState = state.TextBoxState });
-            }
+                    return !clicked;
+                })
+                .Execute(state.Clicked, events.Events);
+
+            if (clicked == state.Clicked) return;
+            
+            dispatch(new StoreState { Clicked = !state.Clicked, TextBoxState = state.TextBoxState });            
         }
     }
 }

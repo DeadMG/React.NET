@@ -32,32 +32,6 @@ namespace React.Box
             });
             return source.Task;
         }
-
-        public Task WithState(Action<S> withState)
-        {
-            return WithState(state =>
-            {
-                withState(state);
-                return 1;
-            });
-        }
-
-        public Task<T> WithState<T>(Func<S, T> withState)
-        {
-            var source = new TaskCompletionSource<T>();
-            updateContext.OnNextUpdate(() =>
-            {
-                try
-                {
-                    source.TrySetResult(withState(state));
-                }
-                catch (Exception e)
-                {
-                    source.TrySetException(e);
-                }
-            });
-            return source.Task;
-        }
     }
 
     public abstract class StatefulComponent<S, C> : StatefulComponent<EmptyProps, S, C>
