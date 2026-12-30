@@ -2,9 +2,10 @@
 
 namespace React.Application
 {
-    public class StoreState
+    public record StoreState
     {
-        public bool Clicked { get; set; }
-        public TextState TextBoxState { get; set; }
+        public bool Clicked { get; init; }
+        public TextState TextBoxState { get; init; }
+        public TextState SecondTextBoxState { get; init; }
     }
 }
