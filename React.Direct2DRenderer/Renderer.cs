@@ -36,7 +36,7 @@ namespace React.DirectRenderer
             {
                 Hwnd = hwnd,
                 PixelSize = new Size2(currentBounds.Width, currentBounds.Height),
-                PresentOptions = PresentOptions.Immediately
+                PresentOptions = PresentOptions.None
             });
         }
 
