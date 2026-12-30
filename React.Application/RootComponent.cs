@@ -5,19 +5,19 @@ using System;
 
 namespace React.Application
 {
-    public class RootComponent : ReduxComponent<StoreState, StoreState, RootComponent>
+    public class RootComponent : ReduxComponent<StoreState, Func<StoreState, StoreState>, RootComponent>
     {
         public RootComponent(EmptyProps props) : base()
         {
         }
         
-        public override IElement Render(EmptyProps props, IReduxComponentContext<StoreState, StoreState> context)
+        public override IElement Render(EmptyProps props, IReduxComponentContext<StoreState, Func<StoreState, StoreState>> context)
         {
             return new SolidColourElement(new SolidColourElementProps(new Colour(r: 0.0f, g: 0.0f, b: 0.0f, a: 1.0f)),
                 context.State.Clicked ? new StretchElement(this.RenderContents(context.State, context.Dispatch)) : this.RenderContents(context.State, context.Dispatch));
         }
 
-        private IElement RenderContents(StoreState state, Action<StoreState> dispatch)
+        private IElement RenderContents(StoreState state, Action<Func<StoreState, StoreState>> dispatch)
         {
             return new Line(new LineProps(LineDirection.Vertical),
                 new TextElement(new TextElementProps("React.NET sample")),
@@ -27,15 +27,21 @@ namespace React.Application
                     new Line(new LineProps(LineDirection.Horizontal),
                         new TextElement(new TextElementProps("Clicked:")),
                         new TextElement(new TextElementProps(state.Clicked.ToString()) { OnEvent = (e, s) => this.TextClicked(e, s, state, dispatch) }),
-                        this.RenderRandomBox(state, dispatch))));
+                        this.RenderRandomBox(state, dispatch),
+                        this.RenderSecondRandomBox(state, dispatch))));
         }
 
-        private IElement RenderRandomBox(StoreState state, Action<StoreState> dispatch)
+        private IElement RenderRandomBox(StoreState state, Action<Func<StoreState, StoreState>> dispatch)
         {
-            return ControlledTextBox.CreateElement(new ControlledTextBoxProps(state.TextBoxState, onTextStateChange: sel => dispatch(new StoreState { Clicked = state.Clicked, TextBoxState = sel })));
+            return ControlledTextBox.CreateElement(new ControlledTextBoxProps(state.TextBoxState, onTextStateChange: sel => dispatch(state => new StoreState { Clicked = state.Clicked, TextBoxState = sel, SecondTextBoxState = state.SecondTextBoxState })));
         }
 
-        private void TextClicked(FrameEvents events, IElementState element, StoreState state, Action<StoreState> dispatch)
+        private IElement RenderSecondRandomBox(StoreState state, Action<Func<StoreState, StoreState>> dispatch)
+        {
+            return ControlledTextBox.CreateElement(new ControlledTextBoxProps(state.SecondTextBoxState, onTextStateChange: sel => dispatch(state => new StoreState { Clicked = state.Clicked, TextBoxState = state.TextBoxState, SecondTextBoxState = sel })));
+        }
+
+        private void TextClicked(FrameEvents events, IElementState element, StoreState state, Action<Func<StoreState, StoreState>> dispatch)
         {
             var clicked = new EventHandlers<bool>()
                 .Add<MouseButtonEvent>((clicked, mouse) =>
@@ -49,7 +55,7 @@ namespace React.Application
 
             if (clicked == state.Clicked) return;
             
-            dispatch(new StoreState { Clicked = !state.Clicked, TextBoxState = state.TextBoxState });            
+            dispatch(state => new StoreState { Clicked = clicked, TextBoxState = state.TextBoxState, SecondTextBoxState = state.SecondTextBoxState });            
         }
     }
 }

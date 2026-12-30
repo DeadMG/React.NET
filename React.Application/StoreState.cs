@@ -6,5 +6,6 @@ namespace React.Application
     {
         public bool Clicked { get; set; }
         public TextState TextBoxState { get; set; }
+        public TextState SecondTextBoxState { get; set; }
     }
 }
