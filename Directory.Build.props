@@ -5,7 +5,7 @@
     <TargetFramework>net11.0-windows</TargetFramework>
     <!-- Lets the solution build on non-Windows machines too. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <!-- Each project sets these in its own Properties/AssemblyInfo.cs. -->
+    <!-- Each library and application sets these in its own Properties/AssemblyInfo.cs. -->
     <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
     <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
     <GenerateAssemblyFileVersionAttribute>false</GenerateAssemblyFileVersionAttribute>
@@ -13,5 +13,24 @@
     <GenerateAssemblyTitleAttribute>false</GenerateAssemblyTitleAttribute>
     <GenerateAssemblyVersionAttribute>false</GenerateAssemblyVersionAttribute>
   </PropertyGroup>
+
+  <!-- Settings shared by the test projects, which are named after the library they test. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.UnitTests'))">
+    <OutputType>Exe</OutputType>
+    <!-- Lets dotnet test run NUnit on Microsoft.Testing.Platform, which global.json selects. -->
+    <EnableNUnitRunner>true</EnableNUnitRunner>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.UnitTests'))">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="NUnit" Version="5.0.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
+    <!-- Gives every test its own fixture instance, so that tests can't share state through fields. -->
+    <AssemblyAttribute Include="NUnit.Framework.FixtureLifeCycleAttribute">
+      <_Parameter1>NUnit.Framework.LifeCycle.InstancePerTestCase</_Parameter1>
+      <_Parameter1_IsLiteral>true</_Parameter1_IsLiteral>
+    </AssemblyAttribute>
+  </ItemGroup>
 
 </Project>

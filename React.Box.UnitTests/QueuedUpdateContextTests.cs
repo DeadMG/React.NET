@@ -1,26 +1,22 @@
 using NUnit.Framework;
-using React.Box;
 using React.Core;
-using React.Redux;
-using React.UnitTests.Fakes;
-using Redux.Box;
-using Redux.Core;
+using React.Core.Mocks;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace React.UnitTests.ReactBox
+namespace React.Box.UnitTests
 {
     public class QueuedUpdateContextTests
     {
         private static readonly Bounds bounds = new Bounds(10, 20, 100, 200);
 
-        private class FrameRenderer : FakeRenderer
+        private class FrameRenderer : MockRenderer
         {
             public List<IElementState> Frames { get; } = new List<IElementState>();
-            public FakeElementState LastFrame => (FakeElementState)Frames[Frames.Count - 1];
+            public MockElementState LastFrame => (MockElementState)Frames[Frames.Count - 1];
 
             public override void RenderFrame(IElementState root) => Frames.Add(root);
         }
@@ -45,20 +41,19 @@ namespace React.UnitTests.ReactBox
             public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds)
             {
                 foreach (var disposable in disposables.Dequeue()) renderContext.Disposables.Add(disposable);
-                return new FakeElementState(existing, renderContext, bounds, bounds);
+                return new MockElementState(existing, renderContext, bounds, bounds);
             }
         }
 
         private readonly FrameRenderer renderer = new FrameRenderer();
-        private readonly FakeComponentContext componentContext = new FakeComponentContext();
+        private readonly MockComponentContext componentContext = new MockComponentContext();
 
         private QueuedUpdateContext Create(IElement root) => new QueuedUpdateContext(root, renderer, componentContext, bounds);
-        private QueuedUpdateContext Create<TState, TAction>(IReduxStore<TState, TAction> store, IElement root) => new QueuedUpdateContext(root, renderer, new TypedComponentContext().Add(ReduxComponentContext.For(store)), bounds);
 
         [Test]
         public void RendersTheFirstFrameImmediately()
         {
-            var root = new FakeElement();
+            var root = new MockElement();
 
             var updater = Create(root);
 
@@ -74,12 +69,12 @@ namespace React.UnitTests.ReactBox
         [Test]
         public async Task QueuedUpdatesWaitForTheNextFrame()
         {
-            var updater = Create(new FakeElement());
+            var updater = Create(new MockElement());
             var first = renderer.LastFrame;
             var ran = false;
 
             updater.OnNextUpdate(() => ran = true);
-            updater.OnNextUpdate(new FakeEvent());
+            updater.OnNextUpdate(new MockEvent());
 
             Assert.That(ran, Is.False);
             Assert.That(first.Events, Is.Empty);
@@ -97,10 +92,10 @@ namespace React.UnitTests.ReactBox
         [Test]
         public async Task EventsInOneFrameAreFiredTogetherInOrder()
         {
-            var updater = Create(new FakeElement());
+            var updater = Create(new MockElement());
             var batches = new List<IEvent[]>();
             renderer.LastFrame.OnEvents = batches.Add;
-            var events = new[] { new FakeEvent(), new FakeEvent(), new FakeEvent() };
+            var events = new[] { new MockEvent(), new MockEvent(), new MockEvent() };
 
             foreach (var @event in events) updater.OnNextUpdate(@event);
             await updater.RenderFrame(bounds);
@@ -112,7 +107,7 @@ namespace React.UnitTests.ReactBox
         [Test]
         public async Task ActionsRunInOrderAndShareAFrame()
         {
-            var updater = Create(new FakeElement());
+            var updater = Create(new MockElement());
             var order = new List<int>();
 
             foreach (var i in Enumerable.Range(0, 5)) updater.OnNextUpdate(() => order.Add(i));
@@ -125,7 +120,7 @@ namespace React.UnitTests.ReactBox
         [Test]
         public async Task EachFrameIsLaidOutInTheBoundsItIsGiven()
         {
-            var updater = Create(new FakeElement());
+            var updater = Create(new MockElement());
             var resized = new Bounds(0, 0, 300, 400);
 
             await updater.RenderFrame(resized);
@@ -136,7 +131,7 @@ namespace React.UnitTests.ReactBox
         [Test]
         public async Task NoUpdatesAreLostWhenQueuedFromManyThreads()
         {
-            var updater = Create(new FakeElement());
+            var updater = Create(new MockElement());
             var count = 0;
 
             var threads = Enumerable.Range(0, 8).Select(_ => new Thread(() =>
@@ -166,27 +161,33 @@ namespace React.UnitTests.ReactBox
             Assert.That(added.Disposals, Is.EqualTo(0));
         }
 
-        public class StoreTextBox : StatelessComponent<EmptyProps, StoreTextBox>
+        /// <summary>Keeps the text outside the component, where a change is visible straight away.</summary>
+        public class TextHolder
+        {
+            public TextState Text { get; set; }
+        }
+
+        public class HeldTextBox : StatelessComponent<HeldTextBox>
         {
             public override IElement Render(EmptyProps props, IComponentContext context)
             {
-                var redux = context.Get<IReduxComponentContext<TextState, TextState>>();
-                return ControlledTextBox.CreateElement(new ControlledTextBoxProps(redux.State, redux.Dispatch));
+                var holder = context.Get<TextHolder>();
+                return ControlledTextBox.CreateElement(new ControlledTextBoxProps(holder.Text, text => holder.Text = text));
             }
         }
 
-        /// <summary>Renders a text box that keeps its text in a store, with one frame for each set of events.</summary>
+        /// <summary>Renders a text box, with one frame for each set of events.</summary>
         private async Task<TextState> TextAfter(string text, params IEvent[][] frames)
         {
-            var store = new Store<TextState, TextState>(new TextState(new List<TextPiece> { new TextPiece(text, false), new TextPiece("", true) }, null), (state, action) => action);
-            var updater = Create(store, StoreTextBox.CreateElement(null));
+            var holder = new TextHolder { Text = new TextState(new List<TextPiece> { new TextPiece(text, false), new TextPiece("", true) }, null) };
+            var updater = new QueuedUpdateContext(HeldTextBox.CreateElement(null), renderer, new TypedComponentContext().Add(holder), bounds);
 
             foreach (var events in frames)
             {
                 foreach (var @event in events) updater.OnNextUpdate(@event);
                 await updater.RenderFrame(bounds);
             }
-            return store.State;
+            return holder.Text;
         }
 
         private static string Text(TextState state) => string.Concat(state.TextPieces.Select(p => p.Text));
@@ -210,7 +211,7 @@ namespace React.UnitTests.ReactBox
         [Test]
         public async Task AMouseReleaseInTheFrameAfterThePressEndsTheDrag()
         {
-            var x = bounds.X + 2 * FakeRenderer.CharacterWidth;
+            var x = bounds.X + 2 * MockRenderer.CharacterWidth;
             var y = bounds.Y + 5;
 
             var text = await TextAfter("test",

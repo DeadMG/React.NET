@@ -1,13 +1,12 @@
 using NUnit.Framework;
-using React.Box;
 using React.Core;
-using React.UnitTests.Fakes;
+using React.Core.Mocks;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using static React.UnitTests.Fakes.Rendering;
+using static React.Core.Mocks.Rendering;
 
-namespace React.UnitTests.ReactBox
+namespace React.Box.UnitTests
 {
     public class StatefulComponentTests
     {
@@ -15,7 +14,7 @@ namespace React.UnitTests.ReactBox
 
         public class Props
         {
-            public FakeElement Child { get; } = new FakeElement(30, 40);
+            public MockElement Child { get; } = new MockElement(30, 40);
             public List<Component> Instances { get; } = new List<Component>();
             public List<string> States { get; } = new List<string>();
         }
@@ -46,11 +45,11 @@ namespace React.UnitTests.ReactBox
             {
             }
 
-            public override IElement Render(EmptyProps props, int state, IComponentContext context) => new FakeElement(state, state);
+            public override IElement Render(EmptyProps props, int state, IComponentContext context) => new MockElement(state, state);
         }
 
         private readonly Props props = new Props();
-        private readonly FakeUpdateContext updates = new FakeUpdateContext();
+        private readonly MockUpdateContext updates = new MockUpdateContext();
 
         private IElementState Update(IElementState existing) => Component.CreateElement(props).Update(existing, Context(updateContext: updates), bounds);
 
@@ -104,7 +103,7 @@ namespace React.UnitTests.ReactBox
         [Test]
         public void StateChangesGoToTheLatestUpdateContext()
         {
-            var latest = new FakeUpdateContext();
+            var latest = new MockUpdateContext();
             var state = Update(null);
             Component.CreateElement(props).Update(state, Context(updateContext: latest), bounds);
 
@@ -118,8 +117,8 @@ namespace React.UnitTests.ReactBox
         public void PassesEventsAndRenderingToWhatItRendered()
         {
             var state = Update(null);
-            state.FireEvents(new FakeEvent());
-            state.Render(new FakeRenderer());
+            state.FireEvents(new MockEvent());
+            state.Render(new MockRenderer());
 
             Assert.That(props.Child.LastState.Events, Has.Count.EqualTo(1));
             Assert.That(props.Child.LastState.RenderedWith, Has.Count.EqualTo(1));

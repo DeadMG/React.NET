@@ -1,21 +1,20 @@
 using NUnit.Framework;
-using React.Core;
-using React.UnitTests.Fakes;
+using React.Core.Mocks;
 
-namespace React.UnitTests.ReactCore
+namespace React.Core.UnitTests
 {
     public class PrimitiveElementTests
     {
         private readonly Bounds bounds = new Bounds(1, 2, 300, 400);
         private readonly RenderContext context = Rendering.Context();
-        private readonly IElementState existing = new FakeElement().Update(null, null, new Bounds(0, 0, 0, 0));
+        private readonly IElementState existing = new MockElement().Update(null, null, new Bounds(0, 0, 0, 0));
 
         [Test]
         public void TextElementIsUpdatedByTheRenderer()
         {
             var element = new TextElement(new TextElementProps("hello"));
 
-            var state = (FakeTextElementState)element.Update(existing, context, bounds);
+            var state = (MockTextElementState)element.Update(existing, context, bounds);
 
             AssertPassedThrough(element, state);
         }
@@ -23,9 +22,9 @@ namespace React.UnitTests.ReactCore
         [Test]
         public void SolidColourElementIsUpdatedByTheRenderer()
         {
-            var element = new SolidColourElement(new SolidColourElementProps(new Colour(0, 0, 0, 1)), new FakeElement());
+            var element = new SolidColourElement(new SolidColourElementProps(new Colour(0, 0, 0, 1)), new MockElement());
 
-            var state = (FakePrimitiveState)element.Update(existing, context, bounds);
+            var state = (MockPrimitiveState)element.Update(existing, context, bounds);
 
             AssertPassedThrough(element, state);
             Assert.That(state.BoundingBox, Is.SameAs(bounds));
@@ -36,7 +35,7 @@ namespace React.UnitTests.ReactCore
         {
             var element = new ImageElement(new ImageElementProps(null));
 
-            var state = (FakePrimitiveState)element.Update(existing, context, bounds);
+            var state = (MockPrimitiveState)element.Update(existing, context, bounds);
 
             AssertPassedThrough(element, state);
             Assert.That(state.BoundingBox, Is.SameAs(bounds));
@@ -48,7 +47,7 @@ namespace React.UnitTests.ReactCore
             Assert.That(new TextElement(new TextElementProps("hello"), null).Children, Is.Empty);
         }
 
-        private void AssertPassedThrough(IElement element, FakePrimitiveState state)
+        private void AssertPassedThrough(IElement element, MockPrimitiveState state)
         {
             Assert.That(state.Element, Is.SameAs(element));
             Assert.That(state.Existing, Is.SameAs(existing));

@@ -1,12 +1,11 @@
 using NUnit.Framework;
-using React.Box;
 using React.Core;
-using React.UnitTests.Fakes;
+using React.Core.Mocks;
 using System.Collections.Generic;
 using System.Linq;
-using static React.UnitTests.Fakes.Rendering;
+using static React.Core.Mocks.Rendering;
 
-namespace React.UnitTests.ReactBox
+namespace React.Box.UnitTests
 {
     /// <summary>
     /// Text box contents are written as text with the selection in brackets,
@@ -33,7 +32,7 @@ namespace React.UnitTests.ReactBox
                 get
                 {
                     var component = new ControlledTextBox(CreateProps());
-                    return (TextElement)component.Render(CreateProps(), new FakeComponentContext());
+                    return (TextElement)component.Render(CreateProps(), new MockComponentContext());
                 }
             }
 
@@ -80,11 +79,11 @@ namespace React.UnitTests.ReactBox
         private static MouseButtonEvent Press(int textIndex) => Button(textIndex, MouseButtonState.Down);
         private static MouseButtonEvent Release(int textIndex) => Button(textIndex, MouseButtonState.Up);
         private static MouseButtonEvent PressOutside() => new MouseButtonEvent(5, 500, MouseButton.Primary, MouseButtonState.Down);
-        private static MouseMoveEvent MoveTo(int textIndex) => new MouseMoveEvent { X = textIndex * FakeRenderer.CharacterWidth, Y = 5 };
+        private static MouseMoveEvent MoveTo(int textIndex) => new MouseMoveEvent { X = textIndex * MockRenderer.CharacterWidth, Y = 5 };
 
         private static MouseButtonEvent Button(int textIndex, MouseButtonState state, MouseButton button = MouseButton.Primary)
         {
-            return new MouseButtonEvent(textIndex * FakeRenderer.CharacterWidth, 5, button, state);
+            return new MouseButtonEvent(textIndex * MockRenderer.CharacterWidth, 5, button, state);
         }
 
         [TestCase("[]", "x[]")]
