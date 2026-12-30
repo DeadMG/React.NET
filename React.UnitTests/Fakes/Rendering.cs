@@ -7,6 +7,15 @@ namespace React.UnitTests.Fakes
 {
     public class FakeComponentContext : IComponentContext
     {
+        public T Get<T>()
+        {
+            throw new NotImplementedException();
+        }
+
+        public bool TryGet<T>(out T result)
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public static class Rendering

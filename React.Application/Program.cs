@@ -40,8 +40,11 @@ namespace React.Application
                         },
                         (state, action) => action(state));
 
-                    var rootElement = new ReduxProviderElement<StoreState, Func<StoreState, StoreState>>(store, RootComponent.CreateElement(null));
-                    var backgroundUpdater = new QueuedUpdateContext(rootElement, renderer, null, bounds);
+                    var context = new TypedComponentContext()
+                        .Add(ReduxComponentContext.For(store));
+
+                    var rootElement = RootComponent.CreateElement(null);
+                    var backgroundUpdater = new QueuedUpdateContext(rootElement, renderer, context, bounds);
                     eventSource.Mouse += backgroundUpdater.OnNextUpdate;
                     eventSource.Keyboard += backgroundUpdater.OnNextUpdate;
                     eventSource.MouseMove += backgroundUpdater.OnNextUpdate;

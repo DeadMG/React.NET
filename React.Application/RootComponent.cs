@@ -5,16 +5,17 @@ using System;
 
 namespace React.Application
 {
-    public class RootComponent : ReduxComponent<StoreState, Func<StoreState, StoreState>, RootComponent>
+    public class RootComponent : StatelessComponent<EmptyProps, RootComponent>
     {
         public RootComponent(EmptyProps props) : base()
         {
         }
-        
-        public override IElement Render(EmptyProps props, IReduxComponentContext<StoreState, Func<StoreState, StoreState>> context)
+
+        public override IElement Render(EmptyProps props, IComponentContext context)
         {
+            var reduxContext = context.Get<IReduxComponentContext<StoreState, Func<StoreState, StoreState>>>();
             return new SolidColourElement(new SolidColourElementProps(new Colour(r: 0.0f, g: 0.0f, b: 0.0f, a: 1.0f)),
-                context.State.Clicked ? new StretchElement(this.RenderContents(context.State, context.Dispatch)) : this.RenderContents(context.State, context.Dispatch));
+                reduxContext.State.Clicked ? new StretchElement(this.RenderContents(reduxContext.State, reduxContext.Dispatch)) : this.RenderContents(reduxContext.State, reduxContext.Dispatch));
         }
 
         private IElement RenderContents(StoreState state, Action<Func<StoreState, StoreState>> dispatch)

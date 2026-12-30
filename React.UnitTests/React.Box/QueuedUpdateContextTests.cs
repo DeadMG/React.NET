@@ -4,6 +4,7 @@ using React.Core;
 using React.Redux;
 using React.UnitTests.Fakes;
 using Redux.Box;
+using Redux.Core;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -52,6 +53,7 @@ namespace React.UnitTests.ReactBox
         private readonly FakeComponentContext componentContext = new FakeComponentContext();
 
         private QueuedUpdateContext Create(IElement root) => new QueuedUpdateContext(root, renderer, componentContext, bounds);
+        private QueuedUpdateContext Create<TState, TAction>(IReduxStore<TState, TAction> store, IElement root) => new QueuedUpdateContext(root, renderer, new TypedComponentContext().Add(ReduxComponentContext.For(store)), bounds);
 
         [Test]
         public void RendersTheFirstFrameImmediately()
@@ -164,10 +166,11 @@ namespace React.UnitTests.ReactBox
             Assert.That(added.Disposals, Is.EqualTo(0));
         }
 
-        public class StoreTextBox : ReduxComponent<TextState, TextState, StoreTextBox>
+        public class StoreTextBox : StatelessComponent<EmptyProps, StoreTextBox>
         {
-            public override IElement Render(EmptyProps props, IReduxComponentContext<TextState, TextState> redux)
+            public override IElement Render(EmptyProps props, IComponentContext context)
             {
+                var redux = context.Get<IReduxComponentContext<TextState, TextState>>();
                 return ControlledTextBox.CreateElement(new ControlledTextBoxProps(redux.State, redux.Dispatch));
             }
         }
@@ -176,7 +179,7 @@ namespace React.UnitTests.ReactBox
         private async Task<TextState> TextAfter(string text, params IEvent[][] frames)
         {
             var store = new Store<TextState, TextState>(new TextState(new List<TextPiece> { new TextPiece(text, false), new TextPiece("", true) }, null), (state, action) => action);
-            var updater = Create(new ReduxProviderElement<TextState, TextState>(store, StoreTextBox.CreateElement(null)));
+            var updater = Create(store, StoreTextBox.CreateElement(null));
 
             foreach (var events in frames)
             {
