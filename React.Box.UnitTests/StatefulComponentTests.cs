@@ -66,7 +66,7 @@ namespace React.Box.UnitTests
         {
             var state = Update(null);
 
-            var task = props.Instances[0].SetState("changed");
+            var task = props.Instances[0].SetState(state => "changed");
             Assert.That(task.IsCompleted, Is.False);
 
             updates.RunPending();
@@ -91,7 +91,7 @@ namespace React.Box.UnitTests
             Update(null);
             var second = Update(null);
 
-            _ = props.Instances[0].SetState("changed");
+            _ = props.Instances[0].SetState(state => "changed");
             updates.RunPending();
             Update(second);
 
@@ -106,7 +106,7 @@ namespace React.Box.UnitTests
             var state = Update(null);
             Component.CreateElement(props).Update(state, Context(updateContext: latest), bounds);
 
-            _ = props.Instances[0].SetState("changed");
+            _ = props.Instances[0].SetState(state => "changed");
 
             Assert.That(updates.PendingActions, Is.EqualTo(0));
             Assert.That(latest.PendingActions, Is.EqualTo(1));

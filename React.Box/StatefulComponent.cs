@@ -1,4 +1,5 @@
 ﻿using React.Core;
+using System;
 using System.Threading.Tasks;
 
 namespace React.Box
@@ -21,12 +22,12 @@ namespace React.Box
         
         public abstract IElement Render(P props, S state, IComponentContext context);
 
-        public Task SetState(S newState)
+        public Task SetState(Func<S, S> newState)
         {
             var source = new TaskCompletionSource<object>();
             updateContext.OnNextUpdate(() =>
             {
-                state = newState;
+                state = newState(state);
                 source.TrySetResult(null);
             });
             return source.Task;
