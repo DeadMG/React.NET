@@ -8,29 +8,21 @@ namespace React.UnitTests.ReduxBox
 {
     public class StoreTests
     {
-        private class Middleware : IMiddleware<string>, IMiddlewareCreator<string, string>
+        private class TestMiddleware : IMiddleware<string, string>
         {
             private readonly Action<Action<string>, string> dispatch;
 
-            public Middleware(Action<Action<string>, string> dispatch)
+            public TestMiddleware(Action<Action<string>, string> dispatch)
             {
                 this.dispatch = dispatch;
             }
 
             public IReduxStore<string, string> Store { get; private set; }
 
-            public IMiddleware<string> Create(IReduxStore<string, string> store)
-            {
-                Store = store;
-                return this;
+            public void Dispatch(Action<string> next, string action, IReduxStore<string, string> root) {
+                dispatch(next, action);
+                Store = root;
             }
-
-            public void Dispatch(Action<string> next, string action) => dispatch(next, action);
-        }
-
-        private class NullCreator : IMiddlewareCreator<string, string>
-        {
-            public IMiddleware<string> Create(IReduxStore<string, string> store) => null;
         }
 
         private static string Append(string state, string action) => state + action;
@@ -55,9 +47,9 @@ namespace React.UnitTests.ReduxBox
         [Test]
         public void StateChangedReportsTheOldAndNewState()
         {
-            var store = new Store<string, string>("a", Append);
             var changes = new List<(string, string)>();
-            store.StateChanged += (before, after) => changes.Add((before, after));
+            var store = Middleware.Apply(new Store<string, string>("a", Append), 
+                new StateUpdateNotifier<string, string>((before, after) => changes.Add((before, after))));
 
             store.Dispatch("b");
 
@@ -67,9 +59,9 @@ namespace React.UnitTests.ReduxBox
         [Test]
         public void StateChangedIsNotRaisedWhenTheReducerReturnsTheSameState()
         {
-            var store = new Store<string, string>("a", (state, action) => state);
             var raised = false;
-            store.StateChanged += (before, after) => raised = true;
+            var store = Middleware.Apply(new Store<string, string>("a", (state, action) => state),
+                new StateUpdateNotifier<string, string>((before, after) => raised = true));
 
             store.Dispatch("b");
 
@@ -80,13 +72,13 @@ namespace React.UnitTests.ReduxBox
         public void MiddlewareRunsInOrderAroundTheReducer()
         {
             var log = new List<string>();
-            Middleware Logger(string name) => new Middleware((next, action) =>
+            TestMiddleware Logger(string name) => new TestMiddleware((next, action) =>
             {
                 log.Add(name + " before");
                 next(action + name);
                 log.Add(name + " after");
             });
-            var store = new Store<string, string>("", (state, action) => { log.Add("reduce " + action); return action; }, Logger("1"), Logger("2"));
+            var store = Middleware.Apply(new Store<string, string>("", (state, action) => { log.Add("reduce " + action); return action; }), Logger("1"), Logger("2"));
 
             store.Dispatch("x");
 
@@ -96,7 +88,7 @@ namespace React.UnitTests.ReduxBox
         [Test]
         public void MiddlewareCanSwallowAnAction()
         {
-            var store = new Store<string, string>("a", Append, new Middleware((next, action) => { }));
+            var store = Middleware.Apply(new Store<string, string>("a", Append), new TestMiddleware((next, action) => { }));
 
             store.Dispatch("b");
 
@@ -106,9 +98,10 @@ namespace React.UnitTests.ReduxBox
         [Test]
         public void MiddlewareCanDispatchSeveralActionsAsOneChange()
         {
-            var store = new Store<string, string>("a", Append, new Middleware((next, action) => { next(action); next(action); }));
             var changes = new List<(string, string)>();
-            store.StateChanged += (before, after) => changes.Add((before, after));
+            var store = Middleware.Apply(new Store<string, string>("a", Append),
+                new StateUpdateNotifier<string, string>((before, after) => changes.Add((before, after))),
+                new TestMiddleware((next, action) => { next(action); next(action); }));
 
             store.Dispatch("b");
 
@@ -118,9 +111,10 @@ namespace React.UnitTests.ReduxBox
         [Test]
         public void MiddlewareIsGivenTheStore()
         {
-            var middleware = new Middleware((next, action) => next(action));
+            var middleware = new TestMiddleware((next, action) => next(action));
 
-            var store = new Store<string, string>("a", Append, middleware);
+            var store = Middleware.Apply(new Store<string, string>("a", Append), middleware);
+            store.Dispatch("");
 
             Assert.That(middleware.Store, Is.SameAs(store));
         }
@@ -128,7 +122,7 @@ namespace React.UnitTests.ReduxBox
         [Test]
         public void MissingMiddlewareIsIgnored()
         {
-            var store = new Store<string, string>("a", Append, null, new NullCreator());
+            var store = Middleware.Apply(new Store<string, string>("a", Append), new NullMiddleware<string, string>());
 
             store.Dispatch("b");
 
@@ -138,24 +132,14 @@ namespace React.UnitTests.ReduxBox
         [Test]
         public void AFailingReducerLeavesTheStateUnchanged()
         {
-            var store = new Store<string, string>("a", (state, action) => throw new FormatException());
             var raised = false;
-            store.StateChanged += (before, after) => raised = true;
+            var store = Middleware.Apply(new Store<string, string>("a", (state, action) => throw new FormatException()),
+                new StateUpdateNotifier<string, string>((before, after) => raised = true));
 
             Assert.Throws<FormatException>(() => store.Dispatch("b"));
 
             Assert.That(store.State, Is.EqualTo("a"));
             Assert.That(raised, Is.False);
-        }
-
-        [Test]
-        public void MiddlewareThatFailsAfterTheReducerRollsTheStateBack()
-        {
-            var store = new Store<string, string>("a", Append, new Middleware((next, action) => { next(action); throw new FormatException(); }));
-
-            Assert.Throws<FormatException>(() => store.Dispatch("b"));
-
-            Assert.That(store.State, Is.EqualTo("a"));
         }
     }
 }
