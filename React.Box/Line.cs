@@ -17,32 +17,44 @@ namespace React.Box
 
     public class Line : Element<LineState, Line>
     {
+        public Line(LineProps props)
+            : this(props, new Child[0])
+        {
+        }
+
         public Line(LineProps props, params IElement[] children)
+            : this(props, children.Select(x => new Child { Element = x }).ToArray())
+        {
+        }
+
+        public Line(LineProps props, params Child[] children)
         {
             if (props == null) throw new InvalidOperationException();
             this.Children = children;
             this.Props = props;
         }
 
-        public IElement[] Children { get; }
+        public Child[] Children { get; }
         public LineProps Props { get; }
     }
 
     public class LineState : IElementState
     {
-        private readonly List<IElementState> nestedElementStates;
+        private readonly Dictionary<string, IElementState> nestedElementStates = new Dictionary<string, IElementState>();
 
         public LineState(LineState existing, Line e, RenderContext context, Bounds bounds)
         {
             var childBounds = bounds;
-            nestedElementStates = e.Children.Select((elem, index) =>
-            {
-                var result = elem?.Update(existing?.nestedElementStates.ElementAtOrDefault(index), context, childBounds);
-                if (result != null) childBounds = childBounds.Remaining(e.Props.Direction, result.BoundingBox);
-                return result;
-            }).ToList();
 
-            BoundingBox = bounds.Sum(e.Props.Direction, nestedElementStates.Where(p => p != null).Select(p => p.BoundingBox));
+            foreach (var (child, index) in e.Children.Zip(Enumerable.Range(0, e.Children.Length)))
+            {
+                var key = child?.Key?.ToString() ?? index.ToString();
+                var result = child?.Element?.Update(existing?.nestedElementStates?.GetValueOrDefault(key), context, childBounds);
+                if (result != null) childBounds = childBounds.Remaining(e.Props.Direction, result.BoundingBox);
+                nestedElementStates[key] = result;
+            }
+
+            BoundingBox = bounds.Sum(e.Props.Direction, nestedElementStates.Where(p => p.Value != null).Select(p => p.Value.BoundingBox));
         }
         
         public Bounds BoundingBox { get; }
@@ -51,7 +63,7 @@ namespace React.Box
         {
             foreach (var child in nestedElementStates)
             {
-                child?.FireEvents(events);
+                child.Value?.FireEvents(events);
             }
         }
 
@@ -59,7 +71,7 @@ namespace React.Box
         {
             foreach (var element in nestedElementStates)
             {
-                element?.Render(r);
+                element.Value?.Render(r);
             }
         }
     }
