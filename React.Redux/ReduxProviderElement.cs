@@ -1,9 +1,6 @@
-﻿using React.Box;
-using React.Core;
+﻿using React.Core;
 using Redux.Core;
 using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace React.Redux
 {

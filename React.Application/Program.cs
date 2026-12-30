@@ -5,7 +5,6 @@ using React.Redux;
 using Redux.Box;
 using SharpDX.Windows;
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Windows.Forms;
 
@@ -43,7 +42,6 @@ namespace React.Application
 
                     var rootElement = new ReduxProviderElement<StoreState, Func<StoreState, StoreState>>(store, RootComponent.CreateElement(null));
                     var backgroundUpdater = new QueuedUpdateContext(rootElement, renderer, null, bounds);
-                    store.StateChanged += (existing, newState) => backgroundUpdater.OnNextUpdate(new StoreUpdateEvent<StoreState> { Previous = existing, Updated = newState });
                     eventSource.Mouse += backgroundUpdater.OnNextUpdate;
                     eventSource.Keyboard += backgroundUpdater.OnNextUpdate;
                     eventSource.MouseMove += backgroundUpdater.OnNextUpdate;

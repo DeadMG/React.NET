@@ -177,7 +177,6 @@ namespace React.UnitTests.ReactBox
         {
             var store = new Store<TextState, TextState>(new TextState(new List<TextPiece> { new TextPiece(text, false), new TextPiece("", true) }, null), (state, action) => action);
             var updater = Create(new ReduxProviderElement<TextState, TextState>(store, StoreTextBox.CreateElement(null)));
-            store.StateChanged += (previous, updated) => updater.OnNextUpdate(new StoreUpdateEvent<TextState> { Previous = previous, Updated = updated });
 
             foreach (var events in frames)
             {
