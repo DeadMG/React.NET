@@ -40,7 +40,7 @@ namespace React.Application
             var clicked = new EventHandlers<bool>()
                 .Add<MouseButtonEvent>((clicked, mouse) =>
                 {
-                    if (mouse.Button != MouseButton.Primary && mouse.State != MouseButtonState.Up) return clicked;
+                    if (mouse.Button != MouseButton.Primary || mouse.State != MouseButtonState.Up) return clicked;
                     if (!element.BoundingBox.IsInBounds(mouse.X, mouse.Y)) return clicked;
 
                     return !clicked;
