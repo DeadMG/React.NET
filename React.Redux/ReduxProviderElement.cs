@@ -34,16 +34,14 @@ namespace React.Redux
     public class ReduxProviderElementState<TState, TAction> : IElementState
         where TState : class
     {
-        private TState state;
         private readonly IElementState nested;
 
         public ReduxProviderElementState(ReduxProviderElement<TState, TAction> element, IElementState existing, RenderContext renderContext, Bounds bounds)
         {
             var existingProviderState = existing as ReduxProviderElementState<TState, TAction>;
-            this.state = existingProviderState?.state ?? element.Store.State;
             var nestedContext = new RenderContext(
                 renderContext.Renderer, 
-                new ReduxProviderComponentContext<TState, TAction>(() => state, action => element.Store.Dispatch(action)), 
+                new ReduxProviderComponentContext<TState, TAction>(() => element.Store.State, action => element.Store.Dispatch(action)), 
                 renderContext.UpdateContext,
                 renderContext.Disposables);
             this.nested = element.Child.Update(existingProviderState?.nested, nestedContext, bounds);
@@ -53,13 +51,6 @@ namespace React.Redux
 
         public void FireEvents(FrameEvents events)
         {
-            new EventHandlers()
-                .Add<StoreUpdateEvent<TState>>(change =>
-                {
-                    state = change.Updated;
-                })
-                .Execute(events.Events);
-
             nested.FireEvents(events);
         }
 
