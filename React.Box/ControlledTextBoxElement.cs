@@ -256,8 +256,8 @@ namespace React.Box
             var newTextIndex = elementState.GetTextIndex(moveEvent.X, moveEvent.Y);
             if (!newTextIndex.HasValue || !existing.SelectionStartIndex.HasValue) return existing;
 
-            var selectionStartIndex = Math.Min(existing.SelectionStartIndex.Value, newTextIndex.Value);
-            var selectionEndIndex = Math.Max(existing.SelectionStartIndex.Value, newTextIndex.Value);
+            var selectionStartIndex = Clamp(Math.Min(existing.SelectionStartIndex.Value, newTextIndex.Value), existing);
+            var selectionEndIndex = Clamp(Math.Max(existing.SelectionStartIndex.Value, newTextIndex.Value), existing);
             return new TextState(new List<TextPiece>
                 {
                     new TextPiece(Text(existing).Substring(0, selectionStartIndex), false),
@@ -270,7 +270,7 @@ namespace React.Box
         {
             if (clickEvent.Button != MouseButton.Primary) return existing;
 
-            var newTextIndex = elementState.GetTextIndex(clickEvent.X, clickEvent.Y);
+            var newTextIndex = Clamp(elementState.GetTextIndex(clickEvent.X, clickEvent.Y), existing);
 
             if (clickEvent.State == MouseButtonState.Down)
             {
@@ -295,6 +295,17 @@ namespace React.Box
             }
 
             return existing;
+        }
+
+        private int Clamp(int location, TextState state)
+        {
+            return Math.Clamp(location, 0, Text(state).Length);
+        }
+
+        private int? Clamp(int? location, TextState state)
+        {
+            if (location == null) return null;
+            return Clamp(location.Value, state);
         }
 
         private TextuallyPositionedChild RenderSelection(TextSelection selection)
