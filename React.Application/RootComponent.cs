@@ -33,12 +33,12 @@ namespace React.Application
 
         private IElement RenderRandomBox(StoreState state, Action<Func<StoreState, StoreState>> dispatch)
         {
-            return ControlledTextBox.CreateElement(new ControlledTextBoxProps(state.TextBoxState, onTextStateChange: sel => dispatch(state => new StoreState { Clicked = state.Clicked, TextBoxState = sel, SecondTextBoxState = state.SecondTextBoxState })));
+            return ControlledTextBox.CreateElement(new ControlledTextBoxProps(state.TextBoxState, onTextStateChange: sel => dispatch(state => state with { TextBoxState = sel })));
         }
 
         private IElement RenderSecondRandomBox(StoreState state, Action<Func<StoreState, StoreState>> dispatch)
         {
-            return ControlledTextBox.CreateElement(new ControlledTextBoxProps(state.SecondTextBoxState, onTextStateChange: sel => dispatch(state => new StoreState { Clicked = state.Clicked, TextBoxState = state.TextBoxState, SecondTextBoxState = sel })));
+            return ControlledTextBox.CreateElement(new ControlledTextBoxProps(state.SecondTextBoxState, onTextStateChange: sel => dispatch(state => state with { SecondTextBoxState = sel })));
         }
 
         private void TextClicked(FrameEvents events, IElementState element, StoreState state, Action<Func<StoreState, StoreState>> dispatch)
@@ -55,7 +55,7 @@ namespace React.Application
 
             if (clicked == state.Clicked) return;
             
-            dispatch(state => new StoreState { Clicked = clicked, TextBoxState = state.TextBoxState, SecondTextBoxState = state.SecondTextBoxState });            
+            dispatch(state => state with { Clicked = clicked });            
         }
     }
 }
