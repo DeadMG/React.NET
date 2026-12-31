@@ -43,12 +43,12 @@ namespace React.Core.Mocks
 
         public List<IEvent> Events { get; } = new List<IEvent>();
         public List<IRenderer> RenderedWith { get; } = new List<IRenderer>();
-        public Action<IEvent[]> OnEvents { get; set; }
+        public Func<IEvent, IEventResult?> OnEvent { get; set; }
 
-        public void FireEvents(FrameEvents events)
+        public IEventResult? FireEvent(IEvent @event)
         {
-            Events.AddRange(events.Events);
-            OnEvents?.Invoke(events.Events);
+            Events.Add(@event);
+            return OnEvent?.Invoke(@event);
         }
 
         public void Render(IRenderer r)

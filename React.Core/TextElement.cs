@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace React.Core
+﻿namespace React.Core
 {
     public class TextuallyPositionedChild
     {
@@ -22,10 +20,9 @@ namespace React.Core
         }
 
         public string Text { get; }
-        public Action<FrameEvents, ITextElementState> OnEvent { get; set; }
     }
     
-    public class TextElement : IElement
+    public class TextElement : IElement<ITextElementState>
     {
         public TextElement(TextElementProps props, params TextuallyPositionedChild[] children)
         {
@@ -33,9 +30,14 @@ namespace React.Core
             this.Children = children ?? new TextuallyPositionedChild[0];
         }
 
-        public IElementState Update(IElementState existing, RenderContext context, Bounds bounds)
+        public ITextElementState Update(ITextElementState? existing, RenderContext context, Bounds bounds)
         {
             return context.Renderer.UpdateTextElementState(existing, this, context, bounds);
+        }
+
+        public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds)
+        {
+            return Update(existing as ITextElementState, renderContext, bounds);
         }
 
         public TextuallyPositionedChild[] Children { get; }

@@ -6,7 +6,7 @@ namespace React.Core.Mocks
         public const int CharacterWidth = 10;
         public const int LineHeight = 20;
 
-        public ITextElementState UpdateTextElementState(IElementState existing, TextElement element, RenderContext context, Bounds bounds)
+        public ITextElementState UpdateTextElementState(ITextElementState? existing, TextElement element, RenderContext context, Bounds bounds)
         {
             return new MockTextElementState(existing, element, context, bounds);
         }
@@ -41,8 +41,9 @@ namespace React.Core.Mocks
         public RenderContext Context { get; }
         public Bounds BoundingBox { get; protected set; }
 
-        public virtual void FireEvents(FrameEvents events)
+        public virtual IEventResult? FireEvent(IEvent @event)
         {
+            return null;
         }
 
         public void Render(IRenderer r)
@@ -61,9 +62,9 @@ namespace React.Core.Mocks
             BoundingBox = new Bounds(bounds.X, bounds.Y, props.Text.Length * MockRenderer.CharacterWidth, MockRenderer.LineHeight);
         }
 
-        public override void FireEvents(FrameEvents events)
+        public override IEventResult? FireEvent(IEvent events)
         {
-            props.OnEvent?.Invoke(events, this);
+            return null;
         }
 
         public int? GetTextIndex(int x, int y)

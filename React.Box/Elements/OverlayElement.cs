@@ -1,6 +1,6 @@
 ﻿using React.Core;
 
-namespace React.Box
+namespace React.Box.Elements
 {
     public class OverlayElementProps
     {
@@ -37,10 +37,12 @@ namespace React.Box
 
         public Bounds BoundingBox => child.BoundingBox;
 
-        public void FireEvents(FrameEvents events)
+        public IEventResult? FireEvent(IEvent @event)
         {
-            child.FireEvents(events);
-            overlay.FireEvents(events);
+            var result = overlay.FireEvent(@event);
+            if (result != null) return result;
+
+            return child.FireEvent(@event);
         }
         
         public void Render(IRenderer r)

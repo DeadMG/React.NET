@@ -1,4 +1,5 @@
 ﻿using React.Box;
+using React.Box.Elements;
 using React.Core;
 using System.Drawing;
 
@@ -10,7 +11,7 @@ namespace React.Application
 
         public override IElement Render(EmptyProps props, IComponentContext context)
         {
-            return new Line(new LineProps(LineDirection.Vertical),
+            return new LineElement(new LineProps(LineDirection.Vertical),
                 new TextElement(new TextElementProps("File1")),
                 new TextElement(new TextElementProps("File2")),
                 new ImageElement(new ImageElementProps(puppyOwl)));

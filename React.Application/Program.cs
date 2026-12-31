@@ -1,4 +1,6 @@
 ﻿using React.Box;
+using React.Box.ComponentContext;
+using React.Box.Elements;
 using React.Core;
 using React.DirectRenderer;
 using React.Redux;
@@ -41,7 +43,8 @@ namespace React.Application
                         (state, action) => action(state));
 
                     var context = new TypedComponentContext()
-                        .Add(ReduxComponentContext.For(store));
+                        .Add(ReduxComponentContext.For(store))
+                        .Add(FocusContext.Create());
 
                     var rootElement = RootComponent.CreateElement(null);
                     var backgroundUpdater = new QueuedUpdateContext(rootElement, renderer, context, bounds);

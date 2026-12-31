@@ -1,4 +1,7 @@
 using NUnit.Framework;
+using React.Box.ComponentContext;
+using React.Box.Elements;
+using React.Box.Events;
 using React.Core;
 using React.Core.Mocks;
 using System;
@@ -93,15 +96,19 @@ namespace React.Box.UnitTests
         public async Task EventsInOneFrameAreFiredTogetherInOrder()
         {
             var updater = Create(new MockElement());
-            var batches = new List<IEvent[]>();
-            renderer.LastFrame.OnEvents = batches.Add;
+            var firedEvents = new List<IEvent>();
+            renderer.LastFrame.OnEvent = (@event) =>
+            {
+                firedEvents.Add(@event);
+                return null;
+            };
+
             var events = new[] { new MockEvent(), new MockEvent(), new MockEvent() };
 
             foreach (var @event in events) updater.OnNextUpdate(@event);
             await updater.RenderFrame(bounds);
 
-            Assert.That(batches, Has.Count.EqualTo(1));
-            Assert.That(batches[0], Is.EqualTo(events));
+            Assert.That(firedEvents, Is.EqualTo(events));
         }
 
         [Test]

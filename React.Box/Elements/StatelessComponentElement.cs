@@ -1,12 +1,12 @@
 ﻿using React.Core;
 using System;
 
-namespace React.Box
+namespace React.Box.Elements
 {
-    public class StatefulComponentElement<P, S, C> : Element<StatefulComponentElementState<P, S, C>, StatefulComponentElement<P, S, C>>
-        where C : StatefulComponent<P, S, C>
+    public class StatelessComponentElement<P, C> : Element<StatelessComponentElementState<P, C>, StatelessComponentElement<P, C>>
+        where C : StatelessComponent<P, C>
     {
-        public StatefulComponentElement(P Props)
+        public StatelessComponentElement(P Props)
         {
             this.Props = Props;
         }
@@ -14,8 +14,8 @@ namespace React.Box
         public P Props { get; }
     }
 
-    public class StatefulComponentElementState<P, S, C> : IElementState
-        where C : StatefulComponent<P, S, C>
+    public class StatelessComponentElementState<P, C> : IElementState
+        where C : StatelessComponent<P, C>
     {
         private static C CreateInstance(P currentProps)
         {
@@ -36,27 +36,26 @@ namespace React.Box
         }
 
         private readonly IElementState renderResult;
-        private readonly C componentInstance;
+        private readonly C ComponentInstance;
 
-        public StatefulComponentElementState(StatefulComponentElementState<P, S, C> existing, StatefulComponentElement<P, S, C> parent, RenderContext context, Bounds bounds)
+        public StatelessComponentElementState(StatelessComponentElementState<P, C> existing, StatelessComponentElement<P, C> parent, RenderContext context, Bounds bounds)
         {
-            componentInstance = existing?.componentInstance ?? CreateInstance(parent.Props);
-            componentInstance.updateContext = context.UpdateContext;
-            renderResult = componentInstance.Render(parent.Props, componentInstance.state, context.Context).Update(existing?.renderResult, context, bounds);
-            if (componentInstance is IDisposable)
+            ComponentInstance = existing?.ComponentInstance ?? CreateInstance(parent.Props);
+            renderResult = ComponentInstance.Render(parent.Props, context.Context).Update(existing?.renderResult, context, bounds);
+            if (ComponentInstance is IDisposable)
             {
-                context.Disposables.Add(componentInstance as IDisposable);
+                context.Disposables.Add(ComponentInstance as IDisposable);
             }
         }
-
+        
         public void Render(IRenderer r)
         {
             renderResult?.Render(r);
         }
 
-        public void FireEvents(FrameEvents events)
+        public IEventResult? FireEvent(IEvent @event)
         {
-            renderResult.FireEvents(events);
+            return renderResult.FireEvent(@event);
         }
 
         public Bounds BoundingBox => renderResult.BoundingBox;

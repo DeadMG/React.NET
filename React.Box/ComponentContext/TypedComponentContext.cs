@@ -1,8 +1,9 @@
 ﻿using React.Core;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
-namespace React.Box
+namespace React.Box.ComponentContext
 {
     public class TypedComponentContext : IComponentContext
     {
@@ -26,6 +27,11 @@ namespace React.Box
             if (success) result = (T)value;
             else result = default(T);
             return success;
+        }
+
+        public IEnumerable<T> AllImplementing<T>()
+        {
+            return context.Values.OfType<T>();
         }
     }
 }

@@ -6,6 +6,11 @@ namespace React.Core.Mocks
 {
     public class MockComponentContext : IComponentContext
     {
+        public IEnumerable<T> AllImplementing<T>()
+        {
+            throw new NotImplementedException();
+        }
+
         public T Get<T>()
         {
             throw new NotImplementedException();
@@ -27,7 +32,10 @@ namespace React.Core.Mocks
         /// <summary>Fires events that arrived in the same frame.</summary>
         public static void FireEvents(this ICanFireEvents target, params IEvent[] events)
         {
-            target.FireEvents(new FrameEvents { Events = events });
+            foreach (var @event in events)
+            {
+                target.FireEvent(@event);
+            }
         }
 
         public static void AssertBounds(Bounds actual, int x, int y, int width, int height)

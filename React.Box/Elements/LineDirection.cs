@@ -1,4 +1,4 @@
-﻿namespace React.Box
+﻿namespace React.Box.Elements
 {
     public enum LineDirection
     {

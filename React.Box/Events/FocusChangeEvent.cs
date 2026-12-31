@@ -1,7 +1,7 @@
 ﻿using React.Core;
 using System;
 
-namespace React.Box
+namespace React.Box.Events
 {
     public class FocusChangeEvent : IEvent
     {

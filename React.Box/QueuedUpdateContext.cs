@@ -1,7 +1,10 @@
-﻿using React.Core;
+﻿using React.Box.ComponentContext;
+using React.Box.EventResults;
+using React.Core;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace React.Box
@@ -48,23 +51,33 @@ namespace React.Box
         {
             return Task.Run(() =>
             {
-                var events = new List<IEvent>();
-                while(queuedUpdates.TryDequeue(out var update))
-                {
-                    if (update.UserDefinedAction != null) update.UserDefinedAction();
-                    else events.Add(update.ExternalEvent);
-                }
-                if (events.Count > 0) currentElementState.FireEvents(new FrameEvents { Events = events.ToArray() });
+                var resultHandlers = context.AllImplementing<IEventResultHandler>().ToArray();
 
-                var newDisposables = new HashSet<IDisposable>();
-                var newElementState = root.Update(currentElementState, new RenderContext(renderer, context, this, newDisposables), bounds);
-                foreach (var disposable in currentDisposables)
+                while (queuedUpdates.TryDequeue(out var update))
                 {
-                    if (!newDisposables.Contains(disposable))
-                        disposable.Dispose();
+                    if (update.UserDefinedAction != null)
+                    {
+                        update.UserDefinedAction();
+                    }
+                    else
+                    {
+                        var result = currentElementState.FireEvent(update.ExternalEvent);
+                        foreach (var handler in resultHandlers)
+                        {
+                            handler.ProcessEventResult(this, update.ExternalEvent, result);
+                        }
+                    }
+
+                    var newDisposables = new HashSet<IDisposable>();
+                    var newElementState = root.Update(currentElementState, new RenderContext(renderer, context, this, newDisposables), bounds);
+                    foreach (var disposable in currentDisposables)
+                    {
+                        if (!newDisposables.Contains(disposable))
+                            disposable.Dispose();
+                    }
+                    currentDisposables = newDisposables;
+                    currentElementState = newElementState;
                 }
-                currentDisposables = newDisposables;
-                currentElementState = newElementState;
 
                 renderer.RenderFrame(currentElementState);
             });

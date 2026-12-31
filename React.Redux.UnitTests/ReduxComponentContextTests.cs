@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using React.Box;
+using React.Box.ComponentContext;
 using React.Core;
 using React.Core.Mocks;
 using Redux.Core;

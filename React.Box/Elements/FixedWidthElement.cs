@@ -1,8 +1,8 @@
 ﻿using React.Core;
 
-namespace React.Box
+namespace React.Box.Elements
 {
-    public class FixedWidthElement : IElement
+    public class FixedWidthElement : IElement<FixedWidthElementState>
     {
         public FixedWidthElement(int width)
         {
@@ -11,9 +11,14 @@ namespace React.Box
 
         public int Width { get; }
 
-        public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds)
+        public FixedWidthElementState Update(FixedWidthElementState? existing, RenderContext renderContext, Bounds bounds)
         {
             return new FixedWidthElementState(Width, bounds);
+        }
+
+        public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds)
+        {
+            return Update(existing as FixedWidthElementState, renderContext, bounds);
         }
     }
 
@@ -26,8 +31,9 @@ namespace React.Box
 
         public Bounds BoundingBox { get; }
 
-        public void FireEvents(FrameEvents events)
+        public IEventResult? FireEvent(IEvent @event)
         {
+            return null;
         }
 
         public void Render(IRenderer r)

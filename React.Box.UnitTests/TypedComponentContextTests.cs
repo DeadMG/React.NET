@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using React.Box.ComponentContext;
 using System;
 
 namespace React.Box.UnitTests

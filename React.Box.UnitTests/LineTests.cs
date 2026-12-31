@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using React.Box.Elements;
 using React.Core;
 using React.Core.Mocks;
 using System;
@@ -11,13 +12,13 @@ namespace React.Box.UnitTests
     {
         private static readonly Bounds bounds = new Bounds(10, 20, 100, 200);
 
-        private static Line Horizontal(params IElement[] children) => new Line(new LineProps(LineDirection.Horizontal), children);
-        private static Line Vertical(params IElement[] children) => new Line(new LineProps(LineDirection.Vertical), children);
+        private static LineElement Horizontal(params IElement[] children) => new LineElement(new LineProps(LineDirection.Horizontal), children);
+        private static LineElement Vertical(params IElement[] children) => new LineElement(new LineProps(LineDirection.Vertical), children);
 
         [Test]
         public void PropsAreRequired()
         {
-            Assert.Throws<InvalidOperationException>(() => new Line(null));
+            Assert.Throws<InvalidOperationException>(() => new LineElement(null));
         }
 
         [Test]

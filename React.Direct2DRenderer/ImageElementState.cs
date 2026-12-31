@@ -43,8 +43,9 @@ namespace React.DirectRenderer
 
         public Bounds BoundingBox => bounds;
 
-        public void FireEvents(FrameEvents events)
+        public IEventResult? FireEvent(IEvent @event)
         {
+            return null;
         }
 
         public void Render(IRenderer r)

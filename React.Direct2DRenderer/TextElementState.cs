@@ -53,10 +53,9 @@ namespace React.DirectRenderer
                 child.Render(r);
         }
 
-        public void FireEvents(FrameEvents events)
+        public IEventResult? FireEvent(IEvent @event)
         {
-            if (props.OnEvent == null) return;
-            props.OnEvent(events, this);
+            return null;
         }
 
         public int? GetTextIndex(int x, int y)

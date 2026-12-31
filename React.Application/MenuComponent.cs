@@ -1,4 +1,5 @@
 ﻿using React.Box;
+using React.Box.Elements;
 using React.Core;
 
 namespace React.Application
@@ -7,7 +8,7 @@ namespace React.Application
     {
         public override IElement Render(EmptyProps props, IComponentContext context)
         {
-            return new Line(new LineProps(LineDirection.Horizontal),
+            return new LineElement(new LineProps(LineDirection.Horizontal),
                 MenuItemComponent.CreateElement(new MenuItemProps { Name = "File" }),
                 MenuItemComponent.CreateElement(new MenuItemProps { Name = "Edit" }));
         }

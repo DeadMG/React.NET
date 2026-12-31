@@ -1,6 +1,6 @@
 ﻿using React.Core;
 
-namespace React.Box
+namespace React.Box.Events
 {
     public class MouseMoveEvent : IEvent
     {

@@ -1,4 +1,6 @@
 ﻿using React.Box;
+using React.Box.Elements;
+using React.Box.EventResults;
 using React.Core;
 using React.Redux;
 using System;
@@ -20,14 +22,15 @@ namespace React.Application
 
         private IElement RenderContents(StoreState state, Action<Func<StoreState, StoreState>> dispatch)
         {
-            return new Line(new LineProps(LineDirection.Vertical),
+            return new LineElement(new LineProps(LineDirection.Vertical),
                 new TextElement(new TextElementProps("React.NET sample")),
                 MenuComponent.CreateElement(null),
-                new Line(new LineProps(LineDirection.Horizontal),
+                new LineElement(new LineProps(LineDirection.Horizontal),
                     ProjectViewerComponent.CreateElement(null),
-                    new Line(new LineProps(LineDirection.Horizontal),
+                    new LineElement(new LineProps(LineDirection.Horizontal),
                         new TextElement(new TextElementProps("Clicked:")),
-                        new TextElement(new TextElementProps(state.Clicked.ToString()) { OnEvent = (e, s) => this.TextClicked(e, s, state, dispatch) }),
+                        HandleEvents.With((e, s) => this.TextClicked(e, s, state, dispatch),
+                            new TextElement(new TextElementProps(state.Clicked.ToString()))),
                         this.RenderRandomBox(state, dispatch),
                         this.RenderSecondRandomBox(state, dispatch))));
         }
@@ -42,21 +45,15 @@ namespace React.Application
             return ControlledTextBox.CreateElement(new ControlledTextBoxProps(state.SecondTextBoxState, onTextStateChange: sel => dispatch(state => state with { SecondTextBoxState = sel })));
         }
 
-        private void TextClicked(FrameEvents events, IElementState element, StoreState state, Action<Func<StoreState, StoreState>> dispatch)
+        private IEventResult? TextClicked(IEvent @event, IElementState element, StoreState state, Action<Func<StoreState, StoreState>> dispatch)
         {
-            var clicked = new EventHandlers<bool>()
-                .Add<MouseButtonEvent>((clicked, mouse) =>
-                {
-                    if (mouse.Button != MouseButton.Primary || mouse.State != MouseButtonState.Up) return clicked;
-                    if (!element.BoundingBox.IsInBounds(mouse.X, mouse.Y)) return clicked;
+            if (@event is not MouseButtonEvent mouse) return null;
 
-                    return !clicked;
-                })
-                .Execute(state.Clicked, events.Events);
-
-            if (clicked == state.Clicked) return;
-            
-            dispatch(state => state with { Clicked = clicked });            
+            if (mouse.Button != MouseButton.Primary || mouse.State != MouseButtonState.Up) return null;
+            if (!element.BoundingBox.IsInBounds(mouse.X, mouse.Y)) return null;
+                        
+            dispatch(state => state with { Clicked = !state.Clicked });
+            return new Handled();
         }
     }
 }

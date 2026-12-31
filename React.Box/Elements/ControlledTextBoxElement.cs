@@ -1,9 +1,12 @@
-﻿using React.Core;
+﻿using React.Box.ComponentContext;
+using React.Box.EventResults;
+using React.Box.Events;
+using React.Core;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace React.Box
+namespace React.Box.Elements
 {
     public class TextPiece
     {
@@ -39,32 +42,60 @@ namespace React.Box
 
         public TextState TextState { get; }
         public Action<TextState> OnTextStateChange { get; }
-
     }
 
     public class ControlledTextBox : StatelessComponent<ControlledTextBoxProps, ControlledTextBox>
     {
+        private readonly Guid Id = Guid.NewGuid();
+
         public ControlledTextBox(ControlledTextBoxProps props)
         {
         }
 
         public override IElement Render(ControlledTextBoxProps props, IComponentContext context)
         {
-            return new TextElement(new TextElementProps(Text(props.TextState)) { OnEvent = (e, s) => this.OnEvent(e, s, props) },
-                Selections(props.TextState).Select(p => RenderSelection(p)).ToArray());
+            return HandleEvents.With((e, s) => this.OnEvent(e, s, props),
+                new TextElement(new TextElementProps(Text(props.TextState)),
+                    Selections(props.TextState).Select(p => RenderSelection(p)).ToArray()));
         }
 
-        private void OnEvent(FrameEvents events, ITextElementState elementState, ControlledTextBoxProps props)
+        private IEventResult? OnEvent(IEvent @event, ITextElementState elementState, ControlledTextBoxProps props)
         {
-            var newState = new EventHandlers<TextState>()
-                .Add<MouseButtonEvent>((existing, @event) => this.OnTextMouse(existing, @event, elementState))
-                .Add<KeyboardEvent>(this.OnKeyboardEvent)
-                .Add<MouseMoveEvent>((existing, @event) => this.OnMouseMove(existing, @event, elementState))
-                .Execute(props.TextState, events.Events);
+            if (@event is MouseButtonEvent mouseButton)
+            {
+                props.OnTextStateChange(this.OnTextMouse(props.TextState, mouseButton, elementState));
+                if (mouseButton.Button == MouseButton.Primary && mouseButton.State == MouseButtonState.Up)
+                {
+                    return new FocusChanged { To = Id };
+                }
 
-            if (newState == props.TextState) return;
-            
-            props.OnTextStateChange(newState);
+                return new Handled();
+            }
+
+            if (@event is KeyboardEvent keyboard)
+            {
+                props.OnTextStateChange(this.OnKeyboardEvent(props.TextState, keyboard));
+                return new Handled();
+            }
+
+            if (@event is MouseMoveEvent mouseMove)
+            {
+                props.OnTextStateChange(this.OnMouseMove(props.TextState, mouseMove, elementState));
+                return new Handled();
+            }
+
+            if (@event is FocusChangeEvent focusChange)
+            {
+                // If we are focused, we already did whatever we need at that time.
+                // If we are blurred, need to lose the selection.
+                if (focusChange.From == Id)
+                {
+                    props.OnTextStateChange(new TextState(new List<TextPiece> { new TextPiece(Text(props.TextState), false) }, null));
+                }
+                return new Handled();
+            }
+
+            return null;
         }
 
         private string Text(TextState state)

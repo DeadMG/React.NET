@@ -24,9 +24,9 @@ namespace React.DirectRenderer
 
         public Bounds BoundingBox => child.BoundingBox;
 
-        public void FireEvents(FrameEvents events)
+        public IEventResult? FireEvent(IEvent @event)
         {
-            child.FireEvents(events);
+            return child.FireEvent(@event);
         }
 
         public void Render(IRenderer r)

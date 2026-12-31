@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace React.Box
+namespace React.Box.Elements
 {
     public class LineProps
     {
@@ -15,19 +15,19 @@ namespace React.Box
         public LineDirection Direction { get; }
     }
 
-    public class Line : Element<LineState, Line>
+    public class LineElement : Element<LineState, LineElement>
     {
-        public Line(LineProps props)
+        public LineElement(LineProps props)
             : this(props, new Child[0])
         {
         }
 
-        public Line(LineProps props, params IElement[] children)
+        public LineElement(LineProps props, params IElement[] children)
             : this(props, children.Select(x => new Child { Element = x }).ToArray())
         {
         }
 
-        public Line(LineProps props, params Child[] children)
+        public LineElement(LineProps props, params Child[] children)
         {
             if (props == null) throw new InvalidOperationException();
             this.Children = children;
@@ -42,7 +42,7 @@ namespace React.Box
     {
         private readonly Dictionary<string, IElementState> nestedElementStates = new Dictionary<string, IElementState>();
 
-        public LineState(LineState existing, Line e, RenderContext context, Bounds bounds)
+        public LineState(LineState existing, LineElement e, RenderContext context, Bounds bounds)
         {
             var childBounds = bounds;
 
@@ -59,12 +59,15 @@ namespace React.Box
         
         public Bounds BoundingBox { get; }
 
-        public void FireEvents(FrameEvents events)
+        // TODO: add proper hit testing/etc
+        public IEventResult? FireEvent(IEvent @event)
         {
             foreach (var child in nestedElementStates)
             {
-                child.Value?.FireEvents(events);
+                child.Value?.FireEvent(@event);
             }
+
+            return null;
         }
 
         public void Render(IRenderer r)

@@ -54,7 +54,7 @@ namespace React.DirectRenderer
                 disposable?.Dispose();
         }
         
-        public ITextElementState UpdateTextElementState(IElementState existing, TextElement t, RenderContext context, Bounds bounds)
+        public ITextElementState UpdateTextElementState(ITextElementState? existing, TextElement t, RenderContext context, Bounds bounds)
         {
             return new TextElementState(existing as TextElementState, t, context, bounds);
         }

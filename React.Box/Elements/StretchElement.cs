@@ -1,6 +1,6 @@
 ﻿using React.Core;
 
-namespace React.Box
+namespace React.Box.Elements
 {
     public class StretchElement : Element<StretchElementState, StretchElement>
     {
@@ -24,9 +24,9 @@ namespace React.Box
 
         public Bounds BoundingBox { get; set; }
 
-        public void FireEvents(FrameEvents events)
+        public IEventResult? FireEvent(IEvent @event)
         {
-            nestedState?.FireEvents(events);
+            return nestedState?.FireEvent(@event);
         }
 
         public void Render(IRenderer r)
