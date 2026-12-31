@@ -279,7 +279,7 @@ namespace React.Box.UnitTests
             Assert.That(new TextBox("abcd").Fire(Press(2), MoveTo(4), MoveTo(2)).Contents, Is.EqualTo("ab[]cd"));
         }
 
-        [Test, Ignore("Known bug: issue 15")]
+        [Test]
         public void ReleasingOutsideTheTextEndsTheDragAndKeepsTheSelection()
         {
             Assert.That(new TextBox("abcd").Fire(Press(1), MoveTo(3), ReleaseOutside(), MoveTo(4)).Contents, Is.EqualTo("a[bc]d"));

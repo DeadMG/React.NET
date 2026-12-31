@@ -160,7 +160,7 @@ namespace React.Box.UnitTests
             AssertContents("aaaa", "b[bb]b");
         }
 
-        [Test, Ignore("Known bug: issue 15")]
+        [Test]
         public void ReleasingOverAnotherTextBoxEndsTheDrag()
         {
             Frame(Press(1, FirstBox));
