@@ -63,7 +63,12 @@ namespace React.Box.Elements
         {
             if (@event is MouseButtonEvent mouseButton)
             {
-                props.OnTextStateChange(this.OnTextMouse(props.TextState, mouseButton, elementState));
+                var next = this.OnTextMouse(props.TextState, mouseButton, elementState);
+                if (next != props.TextState)
+                {
+                    props.OnTextStateChange(next);
+                }
+
                 if (mouseButton.Button == MouseButton.Primary && mouseButton.State == MouseButtonState.Up)
                 {
                     return new FocusChanged { To = Id };
@@ -74,14 +79,22 @@ namespace React.Box.Elements
 
             if (@event is KeyboardEvent keyboard)
             {
-                props.OnTextStateChange(this.OnKeyboardEvent(props.TextState, keyboard));
-                return new Handled();
+                var next = this.OnKeyboardEvent(props.TextState, keyboard);
+                if (next != props.TextState)
+                {
+                    props.OnTextStateChange(next);
+                    return new Handled();
+                }
             }
 
             if (@event is MouseMoveEvent mouseMove)
             {
-                props.OnTextStateChange(this.OnMouseMove(props.TextState, mouseMove, elementState));
-                return new Handled();
+                var next = this.OnMouseMove(props.TextState, mouseMove, elementState);
+                if (next != props.TextState)
+                {
+                    props.OnTextStateChange(next);
+                    return new Handled();
+                }
             }
 
             if (@event is FocusChangeEvent focusChange)
@@ -91,8 +104,8 @@ namespace React.Box.Elements
                 if (focusChange.From == Id)
                 {
                     props.OnTextStateChange(new TextState(new List<TextPiece> { new TextPiece(Text(props.TextState), false) }, null));
+                    return new Handled();
                 }
-                return new Handled();
             }
 
             return null;
@@ -285,7 +298,7 @@ namespace React.Box.Elements
         private TextState OnMouseMove(TextState existing, MouseMoveEvent moveEvent, ITextElementState elementState)
         {
             var newTextIndex = elementState.GetTextIndex(moveEvent.X, moveEvent.Y);
-            if (!newTextIndex.HasValue || !existing.SelectionStartIndex.HasValue) return existing;
+            if (!newTextIndex.HasValue || !existing.SelectionStartIndex.HasValue || newTextIndex.Value == existing.SelectionStartIndex.Value) return existing;
 
             var selectionStartIndex = Clamp(Math.Min(existing.SelectionStartIndex.Value, newTextIndex.Value), existing);
             var selectionEndIndex = Clamp(Math.Max(existing.SelectionStartIndex.Value, newTextIndex.Value), existing);
