@@ -33,27 +33,33 @@ namespace React.Application
                 
                 using (var renderer = new Renderer(renderForm.Handle, bounds))
                 {
-                    var store = new Store<StoreState, Func<StoreState, StoreState>>(
-                        new StoreState 
-                        { 
-                            Clicked = false, 
+                    QueuedUpdateContext? backgroundUpdater = null;
+
+                    var baseStore = new Store<StoreState, Func<StoreState, StoreState>>(
+                        new StoreState
+                        {
+                            Clicked = false,
                             TextBoxState = new TextState(new List<TextPiece> { new TextPiece("test", false) }, null),
                             SecondTextBoxState = new TextState(new List<TextPiece> { new TextPiece("second", false) }, null)
                         },
                         (state, action) => action(state));
+
+                    var store = Middleware.Apply(baseStore, 
+                        new StateUpdateNotifier<StoreState, Func<StoreState, StoreState>>((next, previous) => backgroundUpdater!.OnNextUpdate(() => { })));
 
                     var context = new TypedComponentContext()
                         .Add(ReduxComponentContext.For(store))
                         .Add(FocusContext.Create());
 
                     var rootElement = RootComponent.CreateElement(null);
-                    var backgroundUpdater = new QueuedUpdateContext(rootElement, renderer, context, bounds);
+                    backgroundUpdater = new QueuedUpdateContext(rootElement, renderer, context, bounds);
                     eventSource.Mouse += backgroundUpdater.OnNextUpdate;
                     eventSource.Keyboard += backgroundUpdater.OnNextUpdate;
                     eventSource.MouseMove += backgroundUpdater.OnNextUpdate;
                     renderForm.Resize += (sender, _args) =>
                     {
                         bounds = new Bounds(x: 0, y: 0, width: renderForm.ClientSize.Width, height: renderForm.ClientSize.Height);
+                        backgroundUpdater.OnNextUpdate(() => { });
                     };
 
                     RenderLoop.Run(renderForm, () =>
