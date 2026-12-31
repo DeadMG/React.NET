@@ -32,7 +32,7 @@ namespace React.Box.Elements
         public OverlayElementState(OverlayElementState existing, OverlayElement element, RenderContext context, Bounds bounds)
         {
             child = element.Props.Child.Update(existing?.child, context, bounds);
-            overlay = element.Props.Overlay.Update(existing?.overlay, context, bounds);
+            overlay = element.Props.Overlay.Update(existing?.overlay, context, child.BoundingBox);
         }
 
         public Bounds BoundingBox => child.BoundingBox;

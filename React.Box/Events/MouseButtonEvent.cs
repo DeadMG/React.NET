@@ -1,8 +1,9 @@
-﻿using React.Core;
+﻿using React.Box.Events;
+using React.Core;
 
 namespace React.Box
 {
-    public class MouseButtonEvent : IEvent
+    public class MouseButtonEvent : IEvent, ILocationEvent
     {
         public MouseButtonEvent(int x, int y, MouseButton button, MouseButtonState buttonState)
         {
@@ -16,6 +17,8 @@ namespace React.Box
         public int Y { get; }
         public MouseButton Button { get; }
         public MouseButtonState State { get; }
+
+        public bool IsInBounds(Bounds bounds) => bounds.IsInBounds(X, Y);
     }
 
     public enum MouseButton

@@ -50,7 +50,7 @@ namespace React.Box.Elements
 
         public void Render(IRenderer r)
         {
-            renderResult?.Render(r);
+            renderResult.Render(r);
         }
 
         public IEventResult? FireEvent(IEvent @event)

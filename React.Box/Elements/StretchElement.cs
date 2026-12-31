@@ -1,4 +1,5 @@
-﻿using React.Core;
+﻿using React.Box.Events;
+using React.Core;
 
 namespace React.Box.Elements
 {
@@ -26,12 +27,14 @@ namespace React.Box.Elements
 
         public IEventResult? FireEvent(IEvent @event)
         {
-            return nestedState?.FireEvent(@event);
+            if (@event is ILocationEvent location && !location.IsInBounds(nestedState.BoundingBox)) return null;
+
+            return nestedState.FireEvent(@event);
         }
 
         public void Render(IRenderer r)
         {
-            nestedState?.Render(r);
+            nestedState.Render(r);
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using React.Core;
+﻿using React.Box.Events;
+using React.Core;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -64,6 +65,8 @@ namespace React.Box.Elements
         {
             foreach (var child in nestedElementStates)
             {
+                if (@event is ILocationEvent location && !location.IsInBounds(child.Value.BoundingBox)) continue;
+
                 var result = child.Value?.FireEvent(@event);
                 if (result != null) return result;
             }
