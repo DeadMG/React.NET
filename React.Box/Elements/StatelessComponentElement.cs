@@ -47,7 +47,7 @@ namespace React.Box.Elements
                 context.Disposables.Add(ComponentInstance as IDisposable);
             }
         }
-        
+
         public void Render(IRenderer r)
         {
             renderResult?.Render(r);

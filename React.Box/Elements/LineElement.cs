@@ -56,7 +56,7 @@ namespace React.Box.Elements
 
             BoundingBox = bounds.Sum(e.Props.Direction, nestedElementStates.Where(p => p.Value != null).Select(p => p.Value.BoundingBox));
         }
-        
+
         public Bounds BoundingBox { get; }
 
         // TODO: add proper hit testing/etc

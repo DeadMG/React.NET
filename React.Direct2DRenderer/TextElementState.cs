@@ -45,7 +45,7 @@ namespace React.DirectRenderer
         }
 
         public Bounds BoundingBox { get; }
-        
+
         public void Render(IRenderer r)
         {
             Renderer.AssertRendererType(r).d2dTarget.DrawTextLayout(new RawVector2(BoundingBox.X, BoundingBox.Y), layout, textBrush, SharpDX.Direct2D1.DrawTextOptions.Clip);

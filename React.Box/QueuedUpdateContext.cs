@@ -26,7 +26,7 @@ namespace React.Box
             public Action UserDefinedAction { get; set; }
             public IEvent ExternalEvent { get; set; }
         }
-                
+
         public void OnNextUpdate(Action a)
         {
             queuedUpdates.Enqueue(new Update { UserDefinedAction = a });
@@ -36,7 +36,7 @@ namespace React.Box
         {
             queuedUpdates.Enqueue(new Update { ExternalEvent = cause });
         }
-        
+
         public QueuedUpdateContext(IElement root, IRenderer renderer, IComponentContext context, Bounds initialBounds)
         {
             this.root = root;
@@ -134,11 +134,11 @@ namespace React.Box
                 parent.OnNextUpdate(a);
             }
 
-            public void OnNextUpdate(IEvent cause) 
+            public void OnNextUpdate(IEvent cause)
             {
                 if (rendering) throw new InvalidOperationException("Can't cause effects whilst rendering!");
                 parent.OnNextUpdate(cause);
-            } 
+            }
         }
     }
 }

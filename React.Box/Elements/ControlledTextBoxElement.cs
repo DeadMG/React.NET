@@ -27,7 +27,7 @@ namespace React.Box.Elements
             this.TextPieces = pieces ?? new List<TextPiece>();
             this.SelectionStartIndex = selectionStartIndex;
         }
-        
+
         public int? SelectionStartIndex { get; }
         public List<TextPiece> TextPieces { get; }
     }
@@ -73,7 +73,7 @@ namespace React.Box.Elements
                     props.OnTextStateChange(next);
                     if (focused) return new FocusChanged { To = Id };
                     return new Handled();
-                } 
+                }
                 else
                 {
                     if (focused) return new FocusChanged { To = Id };
@@ -193,12 +193,12 @@ namespace React.Box.Elements
 
             // We cut all selections, then insert as appropriate. If there are no selections
             // to be inserted, add one at the start (this is the only case where this can happen).
-            if (!pieces.Any(piece => piece == targetPiece && piece.Text.Length != 0) && 
+            if (!pieces.Any(piece => piece == targetPiece && piece.Text.Length != 0) &&
                 !pieces.Any(piece => pieces.IndexOf(piece) == pieces.IndexOf(targetPiece) - 1 && targetPiece.Text.Length == 0))
             {
                 yield return new TextPiece("", true);
             }
-            
+
             foreach (var piece in pieces)
             {
                 if (piece == targetPiece && piece.Text.Length != 0)
@@ -206,7 +206,7 @@ namespace React.Box.Elements
                     // Collapse to the start of the selection
                     yield return new TextPiece("", true);
                     yield return new TextPiece(piece.Text, false);
-                    continue;                 
+                    continue;
                 }
 
                 if (pieces.IndexOf(piece) == pieces.IndexOf(targetPiece) - 1 && targetPiece.Text.Length == 0)

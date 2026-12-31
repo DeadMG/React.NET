@@ -15,7 +15,7 @@ namespace React.Box.Elements
     public class StretchElementState : IElementState
     {
         private readonly IElementState nestedState;
-        
+
         public StretchElementState(StretchElementState existing, StretchElement element, RenderContext context, Bounds bounds)
         {
             nestedState = element.Child?.Update(existing?.nestedState, context, bounds);

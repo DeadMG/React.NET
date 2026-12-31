@@ -6,7 +6,7 @@
         {
             this.Colour = colour;
         }
-        
+
         public Colour Colour { get; }
     }
 

@@ -51,7 +51,7 @@ namespace React.Application
 
             if (mouse.Button != MouseButton.Primary || mouse.State != MouseButtonState.Up) return null;
             if (!element.BoundingBox.IsInBounds(mouse.X, mouse.Y)) return null;
-                        
+
             dispatch(state => state with { Clicked = !state.Clicked });
             return new Handled();
         }

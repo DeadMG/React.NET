@@ -21,7 +21,7 @@
 
         public string Text { get; }
     }
-    
+
     public class TextElement : IElement<ITextElementState>
     {
         public TextElement(TextElementProps props, params TextuallyPositionedChild[] children)

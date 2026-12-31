@@ -37,7 +37,7 @@ namespace Redux.Box
                 if (index == middleware.Length)
                 {
                     inner.Dispatch(a);
-                } 
+                }
                 else
                 {
                     middleware[index].Dispatch(action => Dispatch(action, index + 1), a, this);

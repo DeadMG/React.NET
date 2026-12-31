@@ -20,7 +20,7 @@ namespace React.Box
         {
             return new StatefulComponentElement<P, S, C>(currentProps);
         }
-        
+
         public abstract IElement Render(P props, S state, IComponentContext context);
 
         public Task SetState(Func<S, S> newState)

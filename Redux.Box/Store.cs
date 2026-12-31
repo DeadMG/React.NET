@@ -12,7 +12,7 @@ namespace Redux.Box
             this.reducer = reducer;
             State = initial;
         }
-        
+
         public TState State { get; private set; }
 
         public void Dispatch(Action a)

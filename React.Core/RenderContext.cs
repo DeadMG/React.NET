@@ -12,7 +12,7 @@ namespace React.Core
             this.Disposables = disposables;
             this.UpdateContext = updateContext;
         }
-        
+
         public IRenderer Renderer { get; }
         public IComponentContext Context { get; }
         public IUpdateContext UpdateContext { get; }

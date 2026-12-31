@@ -30,7 +30,7 @@ namespace React.Application
                     if (renderForm.Focused) return renderForm.PointToClient(Cursor.Position);
                     return null;
                 });
-                
+
                 using (var renderer = new Renderer(renderForm.Handle, bounds))
                 {
                     QueuedUpdateContext? backgroundUpdater = null;
@@ -44,7 +44,7 @@ namespace React.Application
                         },
                         (state, action) => action(state));
 
-                    var store = Middleware.Apply(baseStore, 
+                    var store = Middleware.Apply(baseStore,
                         new StateUpdateNotifier<StoreState, Func<StoreState, StoreState>>((next, previous) => backgroundUpdater!.OnNextUpdate(() => { })));
 
                     var context = new TypedComponentContext()

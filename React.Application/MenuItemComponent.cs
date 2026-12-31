@@ -15,7 +15,7 @@ namespace React.Application
         public MenuItemComponent(MenuItemProps props)
         {
         }
-        
+
         public override IElement Render(MenuItemProps props, IComponentContext context)
         {
             return new TextElement(new TextElementProps(props.Name));

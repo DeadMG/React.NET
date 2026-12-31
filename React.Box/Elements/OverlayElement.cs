@@ -44,7 +44,7 @@ namespace React.Box.Elements
 
             return child.FireEvent(@event);
         }
-        
+
         public void Render(IRenderer r)
         {
             child?.Render(r);

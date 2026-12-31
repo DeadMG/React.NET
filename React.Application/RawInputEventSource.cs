@@ -112,7 +112,7 @@ namespace React.Application
 
                 var builder = new StringBuilder(512);
                 GetKeyNameTextW((scanCode << 16) | ((isE0 ? 1u : 0u) << 24), builder, 512);
-                
+
                 var str = GetCharsFromKeys((uint)e.Key, (uint)e.MakeCode);
 
                 Keyboard(new KeyboardEvent(builder.ToString(), str, wasUp));

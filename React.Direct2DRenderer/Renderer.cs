@@ -10,14 +10,14 @@ namespace React.DirectRenderer
     public class Renderer : IDisposable, IRenderer
     {
         private readonly IntPtr hwnd;
-        
+
         public readonly SharpDX.DXGI.SwapChain swapChain;
         public readonly SharpDX.Direct2D1.WindowRenderTarget d2dTarget;
         public readonly SharpDX.DirectWrite.Factory fontFactory;
         public readonly SharpDX.Direct2D1.Factory d2dFactory;
 
         private Bounds currentBounds;
-        
+
         public void Resize(Bounds bounds)
         {
             currentBounds = bounds;
@@ -47,13 +47,13 @@ namespace React.DirectRenderer
             d2dTarget.Flush();
             d2dTarget.EndDraw();
         }
-        
+
         public void Dispose()
         {
             foreach (var disposable in typeof(Renderer).GetFields().Select(p => p.GetValue(this) as IDisposable))
                 disposable?.Dispose();
         }
-        
+
         public ITextElementState UpdateTextElementState(ITextElementState? existing, TextElement t, RenderContext context, Bounds bounds)
         {
             return new TextElementState(existing as TextElementState, t, context, bounds);
