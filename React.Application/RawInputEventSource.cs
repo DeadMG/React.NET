@@ -15,6 +15,8 @@ namespace React.Application
             Device.RegisterDevice(SharpDX.Multimedia.UsagePage.Generic, SharpDX.Multimedia.UsageId.GenericMouse, DeviceFlags.None);
             Device.RegisterDevice(SharpDX.Multimedia.UsagePage.Generic, SharpDX.Multimedia.UsageId.GenericKeyboard, DeviceFlags.None);
 
+            Point? previousLocation = currentPoint();
+
             Device.MouseInput += (object sender, MouseInputEventArgs e) =>
             {
                 var newLocation = currentPoint();
@@ -23,7 +25,8 @@ namespace React.Application
                 if (e.ButtonFlags == MouseButtonFlags.None)
                 {
                     // Mouse move event
-                    MouseMove?.Invoke(new MouseMoveEvent { X = newLocation.Value.X, Y = newLocation.Value.Y });
+                    MouseMove?.Invoke(new MouseMoveEvent { ToX = newLocation.Value.X, ToY = newLocation.Value.Y, FromX = previousLocation?.X, FromY = previousLocation?.Y });
+                    previousLocation = newLocation;
                     return;
                 }
 

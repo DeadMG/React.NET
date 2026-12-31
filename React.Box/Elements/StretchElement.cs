@@ -5,21 +5,21 @@ namespace React.Box.Elements
 {
     public class StretchElement : Element<StretchElementState, StretchElement>
     {
-        public StretchElement(IElement child)
+        public StretchElement(IElement? child)
         {
             this.Child = child;
         }
 
-        public IElement Child { get; }
+        public IElement? Child { get; }
     }
 
     public class StretchElementState : IElementState
     {
-        private readonly IElementState nestedState;
+        private readonly IElementState? nestedState;
 
-        public StretchElementState(StretchElementState existing, StretchElement element, RenderContext context, Bounds bounds)
+        public StretchElementState(StretchElementState existing, StretchElement element, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
-            nestedState = element.Child?.Update(existing?.nestedState, context, bounds);
+            nestedState = element.Child?.Update(existing?.nestedState, context, bounds, path);
             BoundingBox = bounds;
         }
 
@@ -29,12 +29,12 @@ namespace React.Box.Elements
         {
             if (@event is ILocationEvent location && !location.IsInBounds(nestedState.BoundingBox)) return null;
 
-            return nestedState.FireEvent(@event);
+            return nestedState?.FireEvent(@event);
         }
 
         public void Render(IRenderer r)
         {
-            nestedState.Render(r);
+            nestedState?.Render(r);
         }
     }
 }

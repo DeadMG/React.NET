@@ -107,7 +107,7 @@ namespace React.Box.Elements
             {
                 // If we are focused, we already did whatever we need at that time.
                 // If we are blurred, need to lose the selection.
-                if (focusChange.From == Id)
+                if (focusChange.From?.EndsWith(Id.ToString()) == true)
                 {
                     props.OnTextStateChange(new TextState(new List<TextPiece> { new TextPiece(Text(props.TextState), false) }, null));
                 }
@@ -304,7 +304,22 @@ namespace React.Box.Elements
 
         private TextState OnMouseMove(TextState existing, MouseMoveEvent moveEvent, ITextElementState elementState)
         {
-            var newTextIndex = elementState.GetTextIndex(moveEvent.X, moveEvent.Y);
+            // If we WERE in bounds, but now we're not, that's a drag end.
+            if (!elementState.BoundingBox.IsInBounds(moveEvent.ToX, moveEvent.ToY))
+            {
+                if (moveEvent.FromX.HasValue)
+                {
+                    if (elementState.BoundingBox.IsInBounds(moveEvent.FromX.Value, moveEvent.FromY.Value))
+                    {
+                        if (existing.SelectionStartIndex.HasValue)
+                        {
+                            return new TextState(existing.TextPieces, null);
+                        }
+                    }
+                }
+            }
+
+            var newTextIndex = elementState.GetTextIndex(moveEvent.ToX, moveEvent.ToY);
             if (!newTextIndex.HasValue || !existing.SelectionStartIndex.HasValue) return existing;
 
             var selectionStartIndex = Clamp(Math.Min(existing.SelectionStartIndex.Value, newTextIndex.Value), existing);

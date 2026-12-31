@@ -30,14 +30,14 @@
             this.Children = children ?? new TextuallyPositionedChild[0];
         }
 
-        public ITextElementState Update(ITextElementState? existing, RenderContext context, Bounds bounds)
+        public ITextElementState Update(ITextElementState? existing, ElementPathBuilder path, RenderContext context, Bounds bounds)
         {
             return context.Renderer.UpdateTextElementState(existing, this, context, bounds);
         }
 
-        public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds)
+        public IElementState Update(IElementState existing, ElementPathBuilder path, RenderContext renderContext, Bounds bounds)
         {
-            return Update(existing as ITextElementState, renderContext, bounds);
+            return Update(existing as ITextElementState, path, renderContext, bounds);
         }
 
         public TextuallyPositionedChild[] Children { get; }

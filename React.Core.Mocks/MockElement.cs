@@ -18,7 +18,7 @@ namespace React.Core.Mocks
         public List<MockElementState> States { get; } = new List<MockElementState>();
         public MockElementState LastState => States[States.Count - 1];
 
-        public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds)
+        public IElementState Update(IElementState existing, ElementPathBuilder path, RenderContext renderContext, Bounds bounds)
         {
             var state = new MockElementState(existing, renderContext, bounds, new Bounds(bounds.X, bounds.Y, width, height));
             States.Add(state);

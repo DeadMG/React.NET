@@ -29,10 +29,10 @@ namespace React.Box.Elements
         private readonly IElementState child;
         private readonly IElementState overlay;
 
-        public OverlayElementState(OverlayElementState existing, OverlayElement element, RenderContext context, Bounds bounds)
+        public OverlayElementState(OverlayElementState existing, OverlayElement element, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
-            child = element.Props.Child.Update(existing?.child, context, bounds);
-            overlay = element.Props.Overlay.Update(existing?.overlay, context, child.BoundingBox);
+            child = path.With("child", () => element.Props.Child.Update(existing?.child, context, bounds, path));
+            overlay = path.With("overlay", () => element.Props.Overlay.Update(existing?.overlay, context, child.BoundingBox, path));
         }
 
         public Bounds BoundingBox => child.BoundingBox;

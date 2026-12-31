@@ -31,10 +31,10 @@ namespace React.Box.Elements
         private readonly Func<IEvent, T, IEventResult> onEvent;
         private readonly T nestedState;
 
-        public EventHandlingElementState(EventHandlingElementState<T> existing, EventHandlingElement<T> element, RenderContext context, Bounds bounds)
+        public EventHandlingElementState(EventHandlingElementState<T> existing, EventHandlingElement<T> element, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             onEvent = element.OnEvent;
-            nestedState = element.Child?.Update(existing?.nestedState, context, bounds);
+            nestedState = element.Child?.Update(existing?.nestedState, context, bounds, path);
         }
 
         public Bounds BoundingBox => nestedState.BoundingBox;
