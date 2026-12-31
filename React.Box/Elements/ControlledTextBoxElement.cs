@@ -54,31 +54,35 @@ namespace React.Box.Elements
 
         public override IElement Render(ControlledTextBoxProps props, IComponentContext context)
         {
-            return HandleEvents.With((e, s) => this.OnEvent(e, s, props),
+            return HandleEvents.With((e, s) => this.OnEvent(e, context.Get<IFocusContext>(), s, props),
                 new TextElement(new TextElementProps(Text(props.TextState)),
                     Selections(props.TextState).Select(p => RenderSelection(p)).ToArray()));
         }
 
-        private IEventResult? OnEvent(IEvent @event, ITextElementState elementState, ControlledTextBoxProps props)
+        private IEventResult? OnEvent(IEvent @event, IFocusContext focusHandler, ITextElementState elementState, ControlledTextBoxProps props)
         {
             if (@event is MouseButtonEvent mouseButton)
             {
+                bool focused = mouseButton.Button == MouseButton.Primary && mouseButton.State == MouseButtonState.Down;
+
                 var next = this.OnTextMouse(props.TextState, mouseButton, elementState);
                 if (next != props.TextState)
                 {
                     props.OnTextStateChange(next);
-                }
-
-                if (mouseButton.Button == MouseButton.Primary && mouseButton.State == MouseButtonState.Down)
+                    if (focused) return new FocusChanged { To = Id };
+                    return new Handled();
+                } 
+                else
                 {
-                    return new FocusChanged { To = Id };
+                    if (focused) return new FocusChanged { To = Id };
+                    return null;
                 }
-
-                return new Handled();
             }
 
             if (@event is KeyboardEvent keyboard)
             {
+                if (!focusHandler.IsFocused(Id)) return null;
+
                 var next = this.OnKeyboardEvent(props.TextState, keyboard);
                 if (next != props.TextState)
                 {
@@ -89,6 +93,8 @@ namespace React.Box.Elements
 
             if (@event is MouseMoveEvent mouseMove)
             {
+                if (!focusHandler.IsFocused(Id)) return null;
+
                 var next = this.OnMouseMove(props.TextState, mouseMove, elementState);
                 if (next != props.TextState)
                 {
@@ -104,8 +110,9 @@ namespace React.Box.Elements
                 if (focusChange.From == Id)
                 {
                     props.OnTextStateChange(new TextState(new List<TextPiece> { new TextPiece(Text(props.TextState), false) }, null));
-                    return new Handled();
                 }
+
+                return null;
             }
 
             return null;
@@ -298,7 +305,7 @@ namespace React.Box.Elements
         private TextState OnMouseMove(TextState existing, MouseMoveEvent moveEvent, ITextElementState elementState)
         {
             var newTextIndex = elementState.GetTextIndex(moveEvent.X, moveEvent.Y);
-            if (!newTextIndex.HasValue || !existing.SelectionStartIndex.HasValue || newTextIndex.Value == existing.SelectionStartIndex.Value) return existing;
+            if (!newTextIndex.HasValue || !existing.SelectionStartIndex.HasValue) return existing;
 
             var selectionStartIndex = Clamp(Math.Min(existing.SelectionStartIndex.Value, newTextIndex.Value), existing);
             var selectionEndIndex = Clamp(Math.Max(existing.SelectionStartIndex.Value, newTextIndex.Value), existing);
