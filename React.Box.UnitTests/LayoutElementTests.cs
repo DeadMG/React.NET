@@ -68,6 +68,48 @@ namespace React.Box.UnitTests
             AssertPassedOn(new OverlayElement(new OverlayElementProps(child, overlay)), child, overlay);
         }
 
+        private class MockResult : IEventResult
+        {
+        }
+
+        [Test]
+        public void StretchElementReturnsTheResultOfItsChild()
+        {
+            var child = new MockElement();
+            var result = new MockResult();
+
+            var state = new StretchElement(child).Update(null, Context(), bounds);
+            child.LastState.OnEvent = _ => result;
+
+            Assert.That(state.FireEvent(new MockEvent()), Is.SameAs(result));
+        }
+
+        [Test]
+        public void EventsHandledByAnOverlayDoNotReachTheChildBelow()
+        {
+            var child = new MockElement();
+            var overlay = new MockElement();
+            var result = new MockResult();
+
+            var state = new OverlayElement(new OverlayElementProps(child, overlay)).Update(null, Context(), bounds);
+            overlay.LastState.OnEvent = _ => result;
+
+            Assert.That(state.FireEvent(new MockEvent()), Is.SameAs(result));
+            Assert.That(child.LastState.Events, Is.Empty);
+        }
+
+        [Test]
+        public void EventsAnOverlayIgnoresAreHandledByTheChildBelow()
+        {
+            var child = new MockElement();
+            var result = new MockResult();
+
+            var state = new OverlayElement(new OverlayElementProps(child, new MockElement())).Update(null, Context(), bounds);
+            child.LastState.OnEvent = _ => result;
+
+            Assert.That(state.FireEvent(new MockEvent()), Is.SameAs(result));
+        }
+
         private static void AssertPassedOn(IElement element, params MockElement[] children)
         {
             var renderer = new MockRenderer();

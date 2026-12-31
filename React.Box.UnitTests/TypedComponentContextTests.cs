@@ -61,6 +61,17 @@ namespace React.Box.UnitTests
         }
 
         [Test]
+        public void AllImplementingFindsValuesWhateverTypeTheyWereAddedAs()
+        {
+            var service = new Service();
+
+            context.Add<object>(service).Add("text");
+
+            Assert.That(context.AllImplementing<IService>(), Is.EqualTo(new[] { service }));
+            Assert.That(context.AllImplementing<Uri>(), Is.Empty);
+        }
+
+        [Test]
         public void ATypeCanOnlyBeAddedOnce()
         {
             context.Add("first");

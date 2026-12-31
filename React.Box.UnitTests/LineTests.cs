@@ -114,6 +114,72 @@ namespace React.Box.UnitTests
             }
         }
 
+        private class MockResult : IEventResult
+        {
+        }
+
+        [Test]
+        public void EventsStopAtTheFirstChildThatReturnsAResult()
+        {
+            var children = new[] { new MockElement(), new MockElement(), new MockElement() };
+            var result = new MockResult();
+
+            var state = Horizontal(children).Update(null, Context(), bounds);
+            children[1].LastState.OnEvent = _ => result;
+
+            Assert.That(state.FireEvent(new MockEvent()), Is.SameAs(result));
+            Assert.That(children.Select(c => c.LastState.Events.Count), Is.EqualTo(new[] { 1, 1, 0 }));
+        }
+
+        [Test]
+        public void ThereIsNoResultWhenNoChildReturnsOne()
+        {
+            Assert.That(Horizontal(new MockElement(), null).Update(null, Context(), bounds).FireEvent(new MockEvent()), Is.Null);
+        }
+
+        private static LineElement Keyed(params (Guid?, IElement)[] children)
+        {
+            return new LineElement(new LineProps(LineDirection.Vertical), children.Select(c => new Child { Key = c.Item1, Element = c.Item2 }).ToArray());
+        }
+
+        [Test]
+        public void KeyedChildrenKeepTheirStateWhenTheyMove()
+        {
+            var (firstKey, secondKey) = (Guid.NewGuid(), Guid.NewGuid());
+            var (first, second, added) = (new MockElement(), new MockElement(), new MockElement());
+
+            var original = Keyed((firstKey, first), (secondKey, second)).Update(null, Context(), bounds);
+            Keyed((Guid.NewGuid(), added), (secondKey, second), (firstKey, first)).Update(original, Context(), bounds);
+
+            Assert.That(added.LastState.Existing, Is.Null);
+            Assert.That(first.LastState.Existing, Is.SameAs(first.States[0]));
+            Assert.That(second.LastState.Existing, Is.SameAs(second.States[0]));
+        }
+
+        [Test]
+        public void KeyedChildrenAreLaidOutInTheOrderGiven()
+        {
+            var (firstKey, secondKey) = (Guid.NewGuid(), Guid.NewGuid());
+            var (first, second) = (new MockElement(10, 10), new MockElement(10, 30));
+
+            var original = Keyed((firstKey, first), (secondKey, second)).Update(null, Context(), bounds);
+            Keyed((secondKey, second), (firstKey, first)).Update(original, Context(), bounds);
+
+            AssertBounds(second.LastState.BoundingBox, 10, 20, 10, 30);
+            AssertBounds(first.LastState.BoundingBox, 10, 50, 10, 10);
+        }
+
+        [Test]
+        public void AChildWithANewKeyStartsAfresh()
+        {
+            var child = new MockElement();
+
+            var original = Keyed((Guid.NewGuid(), child)).Update(null, Context(), bounds);
+            Keyed((Guid.NewGuid(), child)).Update(original, Context(), bounds);
+
+            Assert.That(child.LastState.Existing, Is.Null);
+        }
+
         [Test]
         public void EventsSkipNullChildren()
         {

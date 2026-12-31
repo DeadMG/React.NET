@@ -77,6 +77,19 @@ namespace React.Box.UnitTests
         }
 
         [Test]
+        public void EachStateChangeIsGivenTheResultOfTheOneBefore()
+        {
+            var state = Update(null);
+
+            _ = props.Instances[0].SetState(state => state + " first");
+            _ = props.Instances[0].SetState(state => state + " second");
+            updates.RunPending();
+            Update(state);
+
+            Assert.That(props.States, Is.EqualTo(new[] { "initial", "initial first second" }));
+        }
+
+        [Test]
         public void UpdatingReusesTheInstanceAndChildState()
         {
             Update(Update(null));

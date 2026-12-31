@@ -53,12 +53,19 @@ namespace React.Box.UnitTests
 
         private QueuedUpdateContext Create(IElement root) => new QueuedUpdateContext(root, renderer, componentContext, bounds);
 
+        /// <summary>The tree is only updated when something is queued.</summary>
+        private static Task UpdateAndRender(QueuedUpdateContext updater, Bounds bounds)
+        {
+            updater.OnNextUpdate(() => { });
+            return updater.RenderFrame(bounds);
+        }
+
         [Test]
         public void RendersTheFirstFrameImmediately()
         {
             var root = new MockElement();
 
-            var updater = Create(root);
+            Create(root);
 
             var frame = renderer.LastFrame;
             Assert.That(renderer.Frames, Is.EqualTo(root.States));
@@ -66,13 +73,31 @@ namespace React.Box.UnitTests
             Assert.That(frame.AvailableBounds, Is.SameAs(bounds));
             Assert.That(frame.Context.Renderer, Is.SameAs(renderer));
             Assert.That(frame.Context.Context, Is.SameAs(componentContext));
-            Assert.That(frame.Context.UpdateContext, Is.SameAs(updater));
+        }
+
+        [Test]
+        public async Task UpdatesQueuedByElementsRunInTheNextFrame()
+        {
+            var updater = Create(new MockElement());
+            var first = renderer.LastFrame;
+            var @event = new MockEvent();
+            var ran = false;
+
+            first.Context.UpdateContext.OnNextUpdate(() => ran = true);
+            first.Context.UpdateContext.OnNextUpdate(@event);
+            Assert.That(ran, Is.False);
+
+            await updater.RenderFrame(bounds);
+
+            Assert.That(ran, Is.True);
+            Assert.That(((MockElementState)renderer.LastFrame.Existing).Events, Is.EqualTo(new[] { @event }));
         }
 
         [Test]
         public async Task QueuedUpdatesWaitForTheNextFrame()
         {
-            var updater = Create(new MockElement());
+            var root = new MockElement();
+            var updater = Create(root);
             var first = renderer.LastFrame;
             var ran = false;
 
@@ -86,29 +111,113 @@ namespace React.Box.UnitTests
             await updater.RenderFrame(bounds);
 
             Assert.That(ran, Is.True);
-            Assert.That(first.Events, Has.Count.EqualTo(1));
+            Assert.That(root.States.Sum(s => s.Events.Count), Is.EqualTo(1));
             Assert.That(renderer.Frames, Has.Count.EqualTo(2));
-            Assert.That(renderer.LastFrame.Existing, Is.SameAs(first));
+            Assert.That(renderer.LastFrame, Is.SameAs(root.LastState));
             Assert.That(renderer.LastFrame.Events, Is.Empty);
         }
 
         [Test]
-        public async Task EventsInOneFrameAreFiredTogetherInOrder()
+        public async Task TheTreeIsUpdatedAfterEachEventButRenderedOnce()
         {
-            var updater = Create(new MockElement());
-            var firedEvents = new List<IEvent>();
-            renderer.LastFrame.OnEvent = (@event) =>
-            {
-                firedEvents.Add(@event);
-                return null;
-            };
-
+            var root = new MockElement();
+            var updater = Create(root);
             var events = new[] { new MockEvent(), new MockEvent(), new MockEvent() };
 
             foreach (var @event in events) updater.OnNextUpdate(@event);
             await updater.RenderFrame(bounds);
 
-            Assert.That(firedEvents, Is.EqualTo(events));
+            Assert.That(root.States.Select(s => s.Events), Is.EqualTo(new[] { new[] { events[0] }, new[] { events[1] }, new[] { events[2] }, new MockEvent[0] }));
+            Assert.That(root.States.Skip(1).Select(s => s.Existing), Is.EqualTo(root.States.Take(3)));
+            Assert.That(renderer.Frames, Is.EqualTo(new[] { root.States[0], root.States[3] }));
+        }
+
+        private class MockResult : IEventResult
+        {
+        }
+
+        private class ResultHandler : IEventResultHandler
+        {
+            public Action<IUpdateContext, IEvent, IEventResult> OnResult { get; set; }
+
+            public void ProcessEventResult(IUpdateContext updateContext, IEvent @event, IEventResult result) => OnResult(updateContext, @event, result);
+        }
+
+        [Test]
+        public async Task ResultHandlersAreGivenEachEventAndItsResult()
+        {
+            var results = new List<(IEvent, IEventResult)>();
+            var handler = new ResultHandler { OnResult = (_, @event, result) => results.Add((@event, result)) };
+            var updater = new QueuedUpdateContext(new MockElement(), renderer, new TypedComponentContext().Add(handler), bounds);
+            var handled = new MockEvent();
+            var ignored = new MockEvent();
+            var expected = new MockResult();
+            renderer.LastFrame.OnEvent = _ => expected;
+
+            updater.OnNextUpdate(handled);
+            updater.OnNextUpdate(() => { });
+            updater.OnNextUpdate(ignored);
+            await updater.RenderFrame(bounds);
+
+            Assert.That(results, Is.EqualTo(new (IEvent, IEventResult)[] { (handled, expected), (ignored, null) }));
+        }
+
+        [Test]
+        public async Task UpdatesQueuedByResultHandlersRunBeforeTheNextInput()
+        {
+            var order = new List<string>();
+            var root = new MockElement();
+            var input = new MockEvent();
+            var followUp = new MockEvent();
+            var handler = new ResultHandler
+            {
+                OnResult = (updates, @event, _) =>
+                {
+                    order.Add(@event == input ? "input" : "follow-up event");
+                    if (@event != input) return;
+                    updates.OnNextUpdate(followUp);
+                    updates.OnNextUpdate(() => order.Add("follow-up action"));
+                }
+            };
+            var updater = new QueuedUpdateContext(root, renderer, new TypedComponentContext().Add(handler), bounds);
+
+            updater.OnNextUpdate(input);
+            updater.OnNextUpdate(() => order.Add("next input"));
+            await updater.RenderFrame(bounds);
+
+            Assert.That(order, Is.EqualTo(new[] { "input", "follow-up event", "follow-up action", "next input" }));
+            Assert.That(root.States[0].Events, Is.EqualTo(new[] { input }));
+            Assert.That(root.States[1].Events, Is.EqualTo(new[] { followUp }));
+        }
+
+        /// <summary>Runs an action whenever it is updated.</summary>
+        private class ActingElement : IElement
+        {
+            public Action<IUpdateContext> OnUpdate { get; set; }
+
+            public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds)
+            {
+                OnUpdate?.Invoke(renderContext.UpdateContext);
+                return new MockElementState(existing, renderContext, bounds, bounds);
+            }
+        }
+
+        [Test]
+        public async Task ElementsCannotQueueUpdatesWhileRendering()
+        {
+            var root = new ActingElement();
+            var updater = Create(root);
+
+            root.OnUpdate = updates => updates.OnNextUpdate(() => { });
+            await Assert.ThrowsAsync<InvalidOperationException>(() => UpdateAndRender(updater, bounds));
+            root.OnUpdate = updates => updates.OnNextUpdate(new MockEvent());
+            await Assert.ThrowsAsync<InvalidOperationException>(() => UpdateAndRender(updater, bounds));
+
+            // Failing doesn't stop later frames from working.
+            root.OnUpdate = null;
+            await UpdateAndRender(updater, bounds);
+            Assert.That(renderer.Frames, Has.Count.EqualTo(2));
+            Assert.DoesNotThrow(() => renderer.LastFrame.Context.UpdateContext.OnNextUpdate(() => { }));
         }
 
         [Test]
@@ -130,7 +239,7 @@ namespace React.Box.UnitTests
             var updater = Create(new MockElement());
             var resized = new Bounds(0, 0, 300, 400);
 
-            await updater.RenderFrame(resized);
+            await UpdateAndRender(updater, resized);
 
             Assert.That(renderer.LastFrame.AvailableBounds, Is.SameAs(resized));
         }
@@ -161,7 +270,7 @@ namespace React.Box.UnitTests
             var added = new Disposable();
             var updater = Create(new DisposableElement(new[] { kept, dropped }, new[] { kept, added }));
 
-            await updater.RenderFrame(bounds);
+            await UpdateAndRender(updater, bounds);
 
             Assert.That(dropped.Disposals, Is.EqualTo(1));
             Assert.That(kept.Disposals, Is.EqualTo(0));
@@ -186,8 +295,9 @@ namespace React.Box.UnitTests
         /// <summary>Renders a text box, with one frame for each set of events.</summary>
         private async Task<TextState> TextAfter(string text, params IEvent[][] frames)
         {
-            var holder = new TextHolder { Text = new TextState(new List<TextPiece> { new TextPiece(text, false), new TextPiece("", true) }, null) };
-            var updater = new QueuedUpdateContext(HeldTextBox.CreateElement(null), renderer, new TypedComponentContext().Add(holder), bounds);
+            var holder = new TextHolder { Text = new TextState(new List<TextPiece> { new TextPiece(text, false) }, null) };
+            var context = new TypedComponentContext().Add(holder).Add(FocusContext.Create());
+            var updater = new QueuedUpdateContext(HeldTextBox.CreateElement(null), renderer, context, bounds);
 
             foreach (var events in frames)
             {
@@ -197,33 +307,32 @@ namespace React.Box.UnitTests
             return holder.Text;
         }
 
+        private static MouseButtonEvent Click(MouseButtonState state) => new MouseButtonEvent(bounds.X + 2 * MockRenderer.CharacterWidth, bounds.Y + 5, MouseButton.Primary, state);
+        private static MouseButtonEvent Press => Click(MouseButtonState.Down);
+        private static MouseButtonEvent Release => Click(MouseButtonState.Up);
+
         private static string Text(TextState state) => string.Concat(state.TextPieces.Select(p => p.Text));
 
         [Test]
         public async Task KeysTypedInOneFrameAreAllKept()
         {
-            var text = await TextAfter("", new[] { new[] { new KeyboardEvent("x", "x", true), new KeyboardEvent("y", "y", true) } });
+            var text = await TextAfter("test", new IEvent[] { Press, Release }, new[] { new KeyboardEvent("x", "x", true), new KeyboardEvent("y", "y", true) });
 
-            Assert.That(Text(text), Is.EqualTo("xy"));
+            Assert.That(Text(text), Is.EqualTo("texyst"));
         }
 
         [Test]
         public async Task KeysTypedInConsecutiveFramesAreAllKept()
         {
-            var text = await TextAfter("", new[] { new KeyboardEvent("x", "x", true) }, new[] { new KeyboardEvent("y", "y", true) });
+            var text = await TextAfter("test", new IEvent[] { Press, Release }, new[] { new KeyboardEvent("x", "x", true) }, new[] { new KeyboardEvent("y", "y", true) });
 
-            Assert.That(Text(text), Is.EqualTo("xy"));
+            Assert.That(Text(text), Is.EqualTo("texyst"));
         }
 
         [Test]
         public async Task AMouseReleaseInTheFrameAfterThePressEndsTheDrag()
         {
-            var x = bounds.X + 2 * MockRenderer.CharacterWidth;
-            var y = bounds.Y + 5;
-
-            var text = await TextAfter("test",
-                new[] { new MouseButtonEvent(x, y, MouseButton.Primary, MouseButtonState.Down) },
-                new[] { new MouseButtonEvent(x, y, MouseButton.Primary, MouseButtonState.Up) });
+            var text = await TextAfter("test", new[] { Press }, new[] { Release });
 
             Assert.That(text.SelectionStartIndex, Is.Null);
             Assert.That(text.TextPieces.Select(p => (p.Text, p.Selected)), Is.EqualTo(new[] { ("te", false), ("", true), ("st", false) }));

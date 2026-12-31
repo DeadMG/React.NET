@@ -1,24 +1,27 @@
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace React.Core.Mocks
 {
+    /// <summary>A context with nothing in it.</summary>
     public class MockComponentContext : IComponentContext
     {
         public IEnumerable<T> AllImplementing<T>()
         {
-            throw new NotImplementedException();
+            return Enumerable.Empty<T>();
         }
 
         public T Get<T>()
         {
-            throw new NotImplementedException();
+            throw new InvalidOperationException();
         }
 
         public bool TryGet<T>(out T result)
         {
-            throw new NotImplementedException();
+            result = default(T);
+            return false;
         }
     }
 
@@ -29,7 +32,7 @@ namespace React.Core.Mocks
             return new RenderContext(new MockRenderer(), componentContext ?? new MockComponentContext(), updateContext ?? new MockUpdateContext(), new HashSet<IDisposable>());
         }
 
-        /// <summary>Fires events that arrived in the same frame.</summary>
+        /// <summary>Fires events one after another, without updating the element in between.</summary>
         public static void FireEvents(this ICanFireEvents target, params IEvent[] events)
         {
             foreach (var @event in events)

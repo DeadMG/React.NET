@@ -1,11 +1,11 @@
 using NUnit.Framework;
+using React.Box.ComponentContext;
 using React.Box.Elements;
 using React.Box.Events;
 using React.Core;
 using React.Core.Mocks;
 using System.Collections.Generic;
 using System.Linq;
-using static React.Core.Mocks.Rendering;
 
 namespace React.Box.UnitTests
 {
@@ -15,15 +15,34 @@ namespace React.Box.UnitTests
     /// </summary>
     public class ControlledTextBoxTests
     {
-        private class TextBox
+        private static readonly Bounds bounds = new Bounds(0, 0, 1000, 1000);
+
+        public class TextBoxComponent : StatelessComponent<TextBox, TextBoxComponent>
         {
+            public TextBoxComponent(TextBox props)
+            {
+            }
+
+            public override IElement Render(TextBox props, IComponentContext context) => ControlledTextBox.CreateElement(props.CreateProps());
+        }
+
+        /// <summary>A focused text box, rendered by a <see cref="QueuedUpdateContext"/>.</summary>
+        public class TextBox
+        {
+            private readonly QueuedUpdateContext updater;
             private TextState text;
-            private IElementState state;
 
             public TextBox(string contents)
             {
+                // An empty text box can't be clicked, so focus it while it still has some text.
+                text = Parse("focus");
+                updater = new QueuedUpdateContext(TextBoxComponent.CreateElement(this), new MockRenderer(), new TypedComponentContext().Add(FocusContext.Create()), bounds);
+                Fire(ControlledTextBoxTests.Press(1), Release(1));
+
                 text = Parse(contents);
-                Update();
+                updater.OnNextUpdate(() => { });
+                updater.RenderFrame(bounds).Wait();
+                Changes = 0;
             }
 
             public string Contents => string.Concat(text.TextPieces.Select(p => p.Selected ? $"[{p.Text}]" : p.Text));
@@ -33,12 +52,12 @@ namespace React.Box.UnitTests
             {
                 get
                 {
-                    var component = new ControlledTextBox(CreateProps());
-                    return (TextElement)component.Render(CreateProps(), new MockComponentContext());
+                    var element = new ControlledTextBox(CreateProps()).Render(CreateProps(), new MockComponentContext());
+                    return (TextElement)((EventHandlingElement<ITextElementState>)element).Child;
                 }
             }
 
-            private ControlledTextBoxProps CreateProps() => new ControlledTextBoxProps(text, newText => { text = newText; ++Changes; });
+            public ControlledTextBoxProps CreateProps() => new ControlledTextBoxProps(text, newText => { text = newText; ++Changes; });
 
             /// <summary>Fires each event in a frame of its own.</summary>
             public TextBox Fire(params IEvent[] events)
@@ -49,18 +68,13 @@ namespace React.Box.UnitTests
 
             public TextBox FireInOneFrame(params IEvent[] events)
             {
-                state.FireEvents(events);
-                Update();
+                foreach (var @event in events) updater.OnNextUpdate(@event);
+                updater.RenderFrame(bounds).Wait();
                 return this;
             }
 
             public TextBox Press(string key) => Fire(Key(key));
             public TextBox Type(string value) => Fire(Character(value));
-
-            private void Update()
-            {
-                state = ControlledTextBox.CreateElement(CreateProps()).Update(state, Context(), new Bounds(0, 0, 1000, 1000));
-            }
 
             private static TextState Parse(string contents)
             {
@@ -81,11 +95,14 @@ namespace React.Box.UnitTests
         private static MouseButtonEvent Press(int textIndex) => Button(textIndex, MouseButtonState.Down);
         private static MouseButtonEvent Release(int textIndex) => Button(textIndex, MouseButtonState.Up);
         private static MouseButtonEvent PressOutside() => new MouseButtonEvent(5, 500, MouseButton.Primary, MouseButtonState.Down);
+        private static MouseButtonEvent ReleaseOutside() => new MouseButtonEvent(5, 500, MouseButton.Primary, MouseButtonState.Up);
         private static MouseMoveEvent MoveTo(int textIndex) => new MouseMoveEvent { X = textIndex * MockRenderer.CharacterWidth, Y = 5 };
 
         private static MouseButtonEvent Button(int textIndex, MouseButtonState state, MouseButton button = MouseButton.Primary)
         {
-            return new MouseButtonEvent(textIndex * MockRenderer.CharacterWidth, 5, button, state);
+            // Just right of the start of the character, or just left of the end of the text.
+            var x = textIndex == 0 ? 1 : textIndex * MockRenderer.CharacterWidth - 1;
+            return new MouseButtonEvent(x, 5, button, state);
         }
 
         [TestCase("[]", "x[]")]
@@ -192,12 +209,11 @@ namespace React.Box.UnitTests
         }
 
         [Test]
-        public void KeysInOneFrameApplyInOrderAsOneChange()
+        public void KeysInOneFrameApplyInOrder()
         {
             var textBox = new TextBox("a[]b").FireInOneFrame(Character("x"), Character("y"), Key("Left"), Character("z"));
 
             Assert.That(textBox.Contents, Is.EqualTo("axz[]yb"));
-            Assert.That(textBox.Changes, Is.EqualTo(1));
         }
 
         [TestCase("a[]", "Left", "Left", "[]a")]
@@ -237,9 +253,9 @@ namespace React.Box.UnitTests
         }
 
         [Test]
-        public void ClickingPastTextRemovedInTheSameFramePlacesTheCaretAtTheEnd()
+        public void AClickIsTestedAgainstTheTextLeftByAKeyInTheSameFrame()
         {
-            Assert.That(new TextBox("abcd[]").FireInOneFrame(Key("Backspace"), Press(4)).Contents, Is.EqualTo("abc[]"));
+            Assert.That(new TextBox("abcd[]").FireInOneFrame(Key("Backspace"), Press(4)).Contents, Is.EqualTo("abc"));
         }
 
         [TestCase(1, 3, "a[bc]d")]
@@ -255,6 +271,18 @@ namespace React.Box.UnitTests
         public void DraggingBackAcrossTheStartKeepsTheOriginalAnchor()
         {
             Assert.That(new TextBox("abcd").Fire(Press(2), MoveTo(4), MoveTo(1)).Contents, Is.EqualTo("a[b]cd"));
+        }
+
+        [Test]
+        public void DraggingBackToTheStartSelectsNothing()
+        {
+            Assert.That(new TextBox("abcd").Fire(Press(2), MoveTo(4), MoveTo(2)).Contents, Is.EqualTo("ab[]cd"));
+        }
+
+        [Test, Ignore("Known bug: issue 15")]
+        public void ReleasingOutsideTheTextEndsTheDragAndKeepsTheSelection()
+        {
+            Assert.That(new TextBox("abcd").Fire(Press(1), MoveTo(3), ReleaseOutside(), MoveTo(4)).Contents, Is.EqualTo("a[bc]d"));
         }
 
         [Test]
