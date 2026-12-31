@@ -64,7 +64,8 @@ namespace React.Box.Elements
         {
             foreach (var child in nestedElementStates)
             {
-                child.Value?.FireEvent(@event);
+                var result = child.Value?.FireEvent(@event);
+                if (result != null) return result;
             }
 
             return null;
