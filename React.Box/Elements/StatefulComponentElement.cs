@@ -38,11 +38,11 @@ namespace React.Box.Elements
         private readonly IElementState renderResult;
         private readonly C componentInstance;
 
-        public StatefulComponentElementState(StatefulComponentElementState<P, S, C> existing, StatefulComponentElement<P, S, C> parent, RenderContext context, Bounds bounds)
+        public StatefulComponentElementState(StatefulComponentElementState<P, S, C> existing, StatefulComponentElement<P, S, C> parent, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             componentInstance = existing?.componentInstance ?? CreateInstance(parent.Props);
             componentInstance.updateContext = context.UpdateContext;
-            renderResult = componentInstance.Render(parent.Props, componentInstance.state, context.Context).Update(existing?.renderResult, context, bounds);
+            renderResult = componentInstance.Render(parent.Props, componentInstance.state, context.Context).Update(existing?.renderResult, context, bounds, path);
             if (componentInstance is IDisposable)
             {
                 context.Disposables.Add(componentInstance as IDisposable);

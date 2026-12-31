@@ -8,7 +8,7 @@ namespace React.DirectRenderer
         private readonly IElementState child;
         private readonly SolidColourElement element;
 
-        public SolidColourElementState(SolidColourElementState existing, SolidColourElement other, RenderContext context, Bounds bounds)
+        public SolidColourElementState(SolidColourElementState existing, SolidColourElement other, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             element = other;
             brush = existing?.brush ?? new SharpDX.Direct2D1.SolidColorBrush(Renderer.AssertRendererType(context.Renderer).d2dTarget, new SharpDX.Mathematics.Interop.RawColor4
@@ -19,7 +19,7 @@ namespace React.DirectRenderer
                 A = other.Props.Colour.A
             });
             context.Disposables.Add(brush);
-            child = element.Child.Update(existing?.child, context, bounds);
+            child = element.Child.Update(existing?.child, context, bounds, path);
         }
 
         public Bounds BoundingBox => child.BoundingBox;

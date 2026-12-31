@@ -42,15 +42,20 @@ namespace React.Box.Elements
     public class LineState : IElementState
     {
         private readonly Dictionary<string, IElementState> nestedElementStates = new Dictionary<string, IElementState>();
+        private readonly Dictionary<string, ElementPath> nestedElementPaths = new Dictionary<string, ElementPath>();
 
-        public LineState(LineState existing, LineElement e, RenderContext context, Bounds bounds)
+        public LineState(LineState existing, LineElement e, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             var childBounds = bounds;
 
             foreach (var (child, index) in e.Children.Zip(Enumerable.Range(0, e.Children.Length)))
             {
                 var key = child?.Key?.ToString() ?? index.ToString();
-                var result = child?.Element?.Update(existing?.nestedElementStates?.GetValueOrDefault(key), context, childBounds);
+                var result = path.With(key, () =>
+                {
+                    nestedElementPaths[key] = path.Materialise();
+                    return child?.Element?.Update(existing?.nestedElementStates?.GetValueOrDefault(key), context, childBounds, path);
+                });
                 if (result != null) childBounds = childBounds.Remaining(e.Props.Direction, result.BoundingBox);
                 nestedElementStates[key] = result;
             }
@@ -65,10 +70,10 @@ namespace React.Box.Elements
         {
             foreach (var child in nestedElementStates)
             {
-                if (@event is ILocationEvent location && !location.IsInBounds(child.Value.BoundingBox)) continue;
+                if (child.Value == null || !@event.CanReach(child.Value.BoundingBox, nestedElementPaths[child.Key])) continue;
 
-                var result = child.Value?.FireEvent(@event);
-                if (result != null) return result;
+                var result = child.Value.FireEvent(@event);
+                if (result != null && @event is not ITargettedEvent) return result;
             }
 
             return null;

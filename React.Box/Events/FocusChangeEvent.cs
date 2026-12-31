@@ -1,11 +1,20 @@
 ﻿using React.Core;
-using System;
 
 namespace React.Box.Events
 {
-    public class FocusChangeEvent : IEvent
+    public class FocusChangeEvent : IEvent, ITargettedEvent
     {
-        public required Guid? From { get; init; }
-        public required Guid? To { get; init; }
+        public required ElementPath? From { get; init; }
+        public required ElementPath? To { get; init; }
+
+        public bool IsOnPath(ElementPath path)
+        {
+            if (From != null && path.IsPrefixOf(From)) return true;
+            if (To != null && path.IsPrefixOf(To)) return true;
+
+            return false;
+        }
+
+        public bool IsTarget(ElementPath path) => path == From || path == To;
     }
 }

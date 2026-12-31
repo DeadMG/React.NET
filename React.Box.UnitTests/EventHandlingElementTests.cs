@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using React.Box.Elements;
+using React.Box.Events;
 using React.Core;
 using React.Core.Mocks;
 using System;
@@ -20,8 +21,8 @@ namespace React.Box.UnitTests
             public List<MockElementState> States => inner.States;
             public MockElementState LastState => inner.LastState;
 
-            public MockElementState Update(MockElementState existing, RenderContext renderContext, Bounds bounds) => (MockElementState)inner.Update(existing, renderContext, bounds);
-            public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds) => Update(existing as MockElementState, renderContext, bounds);
+            public MockElementState Update(MockElementState existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path) => (MockElementState)inner.Update(existing, renderContext, bounds, path);
+            public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path) => Update(existing as MockElementState, renderContext, bounds, path);
         }
 
         private class MockResult : IEventResult
@@ -65,6 +66,50 @@ namespace React.Box.UnitTests
 
             Assert.That(state.FireEvent(@event), Is.SameAs(result));
             Assert.That(child.LastState.Events, Is.EqualTo(new[] { @event }));
+        }
+
+        [Test]
+        public void OnlyLocationEventsInsideItReachAnElement()
+        {
+            var received = new List<IEvent>();
+            var state = Update((e, state) => { received.Add(e); return null; });
+            var inside = new MouseButtonEvent(25, 30, MouseButton.Primary, MouseButtonState.Down);
+            var outside = new MouseButtonEvent(60, 30, MouseButton.Primary, MouseButtonState.Down);
+
+            state.FireEvents(inside, outside);
+
+            Assert.That(received, Is.EqualTo(new[] { inside }));
+            Assert.That(child.LastState.Events, Is.EqualTo(new[] { inside }));
+        }
+
+        [Test]
+        public void AnElementWithAnIdIsGivenAPathEndingWithIt()
+        {
+            var id = Guid.NewGuid();
+            ElementPath received = null;
+
+            var state = new StretchElement(HandleEvents.With(id, (IEvent e, MockElementState state, ElementPath path) => { received = path; return null; }, child)).Update(null, Context(), bounds);
+            state.FireEvent(new MockEvent());
+
+            Assert.That(received.Path, Is.EqualTo(new[] { id.ToString() }));
+            Assert.That(child.LastState.Path, Is.EqualTo(received));
+        }
+
+        [Test]
+        public void TargettedEventsPassThroughTheElementsAboveTheirTarget()
+        {
+            var (outerId, innerId) = (Guid.NewGuid(), Guid.NewGuid());
+            var received = new List<string>();
+
+            var inner = HandleEvents.With(innerId, (IEvent e, MockElementState state, ElementPath path) => { received.Add("inner"); return null; }, child);
+            var outer = HandleEvents.With(outerId, (IEvent e, EventHandlingElementState<MockElementState> state, ElementPath path) => { received.Add("outer"); return new MockResult(); }, inner);
+            var state = outer.Update(null, Context(), bounds);
+
+            state.FireEvent(new FocusChangeEvent { From = null, To = new ElementPath(new[] { outerId.ToString(), innerId.ToString() }) });
+            Assert.That(received, Is.EqualTo(new[] { "inner" }));
+
+            state.FireEvent(new FocusChangeEvent { From = null, To = new ElementPath(new[] { outerId.ToString() }) });
+            Assert.That(received, Is.EqualTo(new[] { "inner", "outer" }));
         }
 
         [Test]

@@ -1,4 +1,5 @@
-﻿using React.Core;
+﻿using React.Box.Events;
+using React.Core;
 
 namespace React.Box.Elements
 {
@@ -29,10 +30,10 @@ namespace React.Box.Elements
         private readonly IElementState child;
         private readonly IElementState overlay;
 
-        public OverlayElementState(OverlayElementState existing, OverlayElement element, RenderContext context, Bounds bounds)
+        public OverlayElementState(OverlayElementState existing, OverlayElement element, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
-            child = element.Props.Child.Update(existing?.child, context, bounds);
-            overlay = element.Props.Overlay.Update(existing?.overlay, context, child.BoundingBox);
+            child = path.With("child", () => element.Props.Child.Update(existing?.child, context, bounds, path));
+            overlay = path.With("overlay", () => element.Props.Overlay.Update(existing?.overlay, context, child.BoundingBox, path));
         }
 
         public Bounds BoundingBox => child.BoundingBox;
@@ -40,7 +41,7 @@ namespace React.Box.Elements
         public IEventResult? FireEvent(IEvent @event)
         {
             var result = overlay.FireEvent(@event);
-            if (result != null) return result;
+            if (result != null && @event is not ITargettedEvent) return result;
 
             return child.FireEvent(@event);
         }

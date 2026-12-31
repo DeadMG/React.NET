@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using React.Box.Elements;
+using React.Box.Events;
 using React.Core;
 using React.Core.Mocks;
 using static React.Core.Mocks.Rendering;
@@ -56,7 +57,7 @@ namespace React.Box.UnitTests
 
             AssertBounds(state.BoundingBox, 10, 20, 30, 40);
             Assert.That(child.LastState.AvailableBounds, Is.SameAs(bounds));
-            Assert.That(overlay.LastState.AvailableBounds, Is.SameAs(bounds));
+            Assert.That(overlay.LastState.AvailableBounds, Is.SameAs(child.LastState.BoundingBox));
         }
 
         [Test]
@@ -108,6 +109,33 @@ namespace React.Box.UnitTests
             child.LastState.OnEvent = _ => result;
 
             Assert.That(state.FireEvent(new MockEvent()), Is.SameAs(result));
+        }
+
+        [Test]
+        public void TargettedEventsReachBothAnOverlayAndTheChildBelow()
+        {
+            var child = new MockElement();
+            var overlay = new MockElement();
+            var @event = new FocusChangeEvent { From = new ElementPath(new[] { "overlay" }), To = new ElementPath(new[] { "child" }) };
+
+            var state = new OverlayElement(new OverlayElementProps(child, overlay)).Update(null, Context(), bounds);
+            overlay.LastState.OnEvent = _ => new MockResult();
+            state.FireEvent(@event);
+
+            Assert.That(overlay.LastState.Events, Is.EqualTo(new[] { @event }));
+            Assert.That(child.LastState.Events, Is.EqualTo(new[] { @event }));
+        }
+
+        [Test]
+        public void StretchElementOnlyPassesOnLocationEventsInsideItsChild()
+        {
+            var child = new MockElement(30, 40);
+            var inside = new MouseButtonEvent(25, 30, MouseButton.Primary, MouseButtonState.Down);
+
+            new StretchElement(child).Update(null, Context(), bounds).FireEvents(inside, new MouseButtonEvent(60, 30, MouseButton.Primary, MouseButtonState.Down));
+            new StretchElement(null).Update(null, Context(), bounds).FireEvents(inside);
+
+            Assert.That(child.LastState.Events, Is.EqualTo(new[] { inside }));
         }
 
         private static void AssertPassedOn(IElement element, params MockElement[] children)

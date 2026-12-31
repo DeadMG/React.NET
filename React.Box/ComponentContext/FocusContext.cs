@@ -13,11 +13,11 @@ namespace React.Box.ComponentContext
     {
         private FocusContext() { }
 
-        private Guid? focused = null;
+        private ElementPath? focused = null;
 
-        public bool IsFocused(Guid id) => focused == id;
+        public bool IsFocused(Guid id) => focused?.EndsWith(id.ToString()) == true;
 
-        private void FocusChange(IUpdateContext updateContext, Guid? id)
+        private void FocusChange(IUpdateContext updateContext, ElementPath? id)
         {
             if (id == focused) return;
 

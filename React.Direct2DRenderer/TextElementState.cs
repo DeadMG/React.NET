@@ -13,7 +13,7 @@ namespace React.DirectRenderer
         private readonly List<IElementState> children;
         private readonly TextElementProps props;
 
-        public TextElementState(TextElementState existing, TextElement element, RenderContext context, Bounds bounds)
+        public TextElementState(TextElementState existing, TextElement element, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             props = element.Props;
             format = existing?.format ?? new SharpDX.DirectWrite.TextFormat(Renderer.AssertRendererType(context.Renderer).fontFactory, "Times New Roman", 18);
@@ -31,7 +31,7 @@ namespace React.DirectRenderer
                 var locations = layout.HitTestTextRange(child.Location.StartIndex, child.Location.EndIndex - child.Location.StartIndex, BoundingBox.X, BoundingBox.Y);
                 foreach(var location in locations)
                 {
-                    childStates.Add(child.Child.Update(null, context, new Bounds(x: LocationToPixel(location.Left, true), y: LocationToPixel(location.Top, true), width: LocationToPixel(location.Width, false), height: LocationToPixel(location.Height, false))));
+                    childStates.Add(path.With(childStates.Count.ToString(), () => child.Child.Update(null, context, new Bounds(x: LocationToPixel(location.Left, true), y: LocationToPixel(location.Top, true), width: LocationToPixel(location.Width, false), height: LocationToPixel(location.Height, false)), path)));
                 }
             }
             children = childStates;

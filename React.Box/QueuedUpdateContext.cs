@@ -46,7 +46,7 @@ namespace React.Box
             checkedContext = new RenderCheckedUpdateContext(this);
 
             currentDisposables = new HashSet<IDisposable>();
-            currentElementState = checkedContext.Render(() => root.Update(null, new RenderContext(renderer, context, checkedContext, currentDisposables), initialBounds));
+            currentElementState = checkedContext.Render(() => root.Update(null, new RenderContext(renderer, context, checkedContext, currentDisposables), initialBounds, new ElementPathBuilder()));
             renderer.RenderFrame(currentElementState);
         }
 
@@ -82,7 +82,7 @@ namespace React.Box
             }
 
             var newDisposables = new HashSet<IDisposable>();
-            var newElementState = checkedContext.Render(() => root.Update(currentElementState, new RenderContext(renderer, context, checkedContext, newDisposables), bounds));
+            var newElementState = checkedContext.Render(() => root.Update(currentElementState, new RenderContext(renderer, context, checkedContext, newDisposables), bounds, new ElementPathBuilder()));
             foreach (var disposable in currentDisposables)
             {
                 if (!newDisposables.Contains(disposable))

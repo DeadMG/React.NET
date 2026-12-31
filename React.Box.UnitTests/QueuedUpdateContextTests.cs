@@ -41,7 +41,7 @@ namespace React.Box.UnitTests
                 this.disposables = new Queue<IDisposable[]>(disposables);
             }
 
-            public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds)
+            public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path)
             {
                 foreach (var disposable in disposables.Dequeue()) renderContext.Disposables.Add(disposable);
                 return new MockElementState(existing, renderContext, bounds, bounds);
@@ -195,7 +195,7 @@ namespace React.Box.UnitTests
         {
             public Action<IUpdateContext> OnUpdate { get; set; }
 
-            public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds)
+            public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path)
             {
                 OnUpdate?.Invoke(renderContext.UpdateContext);
                 return new MockElementState(existing, renderContext, bounds, bounds);

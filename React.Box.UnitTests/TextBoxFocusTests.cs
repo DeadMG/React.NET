@@ -66,7 +66,10 @@ namespace React.Box.UnitTests
 
         private static MouseButtonEvent Press(int index, int y) => new MouseButtonEvent(index * MockRenderer.CharacterWidth, y, MouseButton.Primary, MouseButtonState.Down);
         private static MouseButtonEvent Release(int index, int y) => new MouseButtonEvent(index * MockRenderer.CharacterWidth, y, MouseButton.Primary, MouseButtonState.Up);
-        private static MouseMoveEvent Move(int index, int y) => new MouseMoveEvent { X = index * MockRenderer.CharacterWidth, Y = y };
+        private static MouseMoveEvent Move(int fromIndex, int fromY, int toIndex, int toY)
+        {
+            return new MouseMoveEvent { FromX = fromIndex * MockRenderer.CharacterWidth, FromY = fromY, ToX = toIndex * MockRenderer.CharacterWidth, ToY = toY };
+        }
         private static KeyboardEvent Key(string value) => new KeyboardEvent(value, value, true);
         private static IEvent[] Click(int index, int y) => new IEvent[] { Press(index, y), Release(index, y) };
 
@@ -134,39 +137,35 @@ namespace React.Box.UnitTests
         }
 
         [Test]
-        public void EveryElementSeesFocusChanges()
+        public void OnlyTheElementsGainingOrLosingFocusSeeTheChange()
         {
             Frame(Click(2, FirstBox));
             Frame(Click(2, SecondBox));
             Frame(Click(2, Outside));
 
-            var changes = last.States.SelectMany(s => s.Events).OfType<FocusChangeEvent>().ToList();
-            Assert.That(changes, Has.Count.EqualTo(3));
-            Assert.That(changes[0].From, Is.Null);
-            Assert.That(changes[1].From, Is.EqualTo(changes[0].To).And.Not.Null);
-            Assert.That(changes[2].From, Is.EqualTo(changes[1].To).And.Not.Null);
-            Assert.That(changes[2].To, Is.Null);
+            Assert.That(last.States.SelectMany(s => s.Events).OfType<FocusChangeEvent>(), Is.Empty);
         }
 
         [Test]
         public void DraggingOnlySelectsInTheTextBoxItStartedIn()
         {
             Frame(Press(1, SecondBox));
-            Frame(Move(3, SecondBox));
-            Frame(Move(2, FirstBox));
-            Frame(Release(3, SecondBox));
-            Frame(Move(4, SecondBox));
+            Frame(Move(1, SecondBox, 3, SecondBox));
+            Frame(Move(3, SecondBox, 2, FirstBox));
+            Frame(Move(2, FirstBox, 1, FirstBox));
+            Frame(Release(1, FirstBox));
 
             AssertContents("aaaa", "b[bb]b");
         }
 
-        [Test, Ignore("Known bug: issue 15")]
+        [Test]
         public void ReleasingOverAnotherTextBoxEndsTheDrag()
         {
             Frame(Press(1, FirstBox));
-            Frame(Move(3, FirstBox));
+            Frame(Move(1, FirstBox, 3, FirstBox));
+            Frame(Move(3, FirstBox, 2, SecondBox));
             Frame(Release(2, SecondBox));
-            Frame(Move(4, FirstBox));
+            Frame(Move(2, SecondBox, 1, FirstBox));
 
             AssertContents("a[aa]a", "bbbb");
         }
