@@ -1,3 +1,5 @@
+using System;
+
 namespace React.Core.Mocks
 {
     /// <summary>Lays text out on one line, with every character <see cref="CharacterWidth"/> wide.</summary>
@@ -72,7 +74,8 @@ namespace React.Core.Mocks
             var column = x - BoundingBox.X;
             var row = y - BoundingBox.Y;
             if (column < 0 || column > BoundingBox.Width || row < 0 || row >= BoundingBox.Height) return null;
-            return column / MockRenderer.CharacterWidth;
+            // Like the real renderer, the second half of a character counts as the position after it.
+            return Math.Min((column + MockRenderer.CharacterWidth / 2) / MockRenderer.CharacterWidth, props.Text.Length);
         }
     }
 }

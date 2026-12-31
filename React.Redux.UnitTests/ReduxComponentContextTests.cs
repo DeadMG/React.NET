@@ -53,7 +53,7 @@ namespace React.Redux.UnitTests
         }
 
         [Test]
-        public async Task ComponentsRenderEachFrameWithTheCurrentStoreState()
+        public async Task ComponentsRenderEachUpdateWithTheCurrentStoreState()
         {
             var bounds = new Bounds(0, 0, 100, 200);
             var rendered = new List<string>();
@@ -61,6 +61,8 @@ namespace React.Redux.UnitTests
             var updater = new QueuedUpdateContext(Component.CreateElement(rendered), new MockRenderer(), context, bounds);
 
             store.Dispatch("changed");
+            // The tree is only updated when something is queued.
+            updater.OnNextUpdate(() => { });
             await updater.RenderFrame(bounds);
 
             Assert.That(rendered, Is.EqualTo(new[] { "initial", "changed" }));

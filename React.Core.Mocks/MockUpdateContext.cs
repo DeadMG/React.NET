@@ -9,6 +9,7 @@ namespace React.Core.Mocks
         private readonly Queue<Action> actions = new Queue<Action>();
 
         public int PendingActions => actions.Count;
+        public List<IEvent> Events { get; } = new List<IEvent>();
 
         public void OnNextUpdate(Action a)
         {
@@ -17,7 +18,7 @@ namespace React.Core.Mocks
 
         public void OnNextUpdate(IEvent cause)
         {
-            throw new NotSupportedException();
+            Events.Add(cause);
         }
 
         public void RunPending()
