@@ -69,7 +69,7 @@ namespace React.Box.Elements
                     props.OnTextStateChange(next);
                 }
 
-                if (mouseButton.Button == MouseButton.Primary && mouseButton.State == MouseButtonState.Up)
+                if (mouseButton.Button == MouseButton.Primary && mouseButton.State == MouseButtonState.Down)
                 {
                     return new FocusChanged { To = Id };
                 }

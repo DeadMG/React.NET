@@ -59,13 +59,13 @@ namespace React.Application
                     renderForm.Resize += (sender, _args) =>
                     {
                         bounds = new Bounds(x: 0, y: 0, width: renderForm.ClientSize.Width, height: renderForm.ClientSize.Height);
-                        backgroundUpdater.OnNextUpdate(() => { });
+                        backgroundUpdater!.OnNextUpdate(() => { });
                     };
 
                     RenderLoop.Run(renderForm, () =>
                     {
                         // TODO: Get rid of WinForms.
-                        backgroundUpdater.RenderFrame(bounds).Wait();
+                        backgroundUpdater!.RenderFrame(bounds).Wait();
                     });
                 }
             }
