@@ -33,7 +33,7 @@ namespace React.Box.ComponentContext
 
         public void ProcessEventResult(IUpdateContext updateContext, IEvent @event, IEventResult result)
         {
-            if (@event is MouseButtonEvent mouse && mouse.Button == MouseButton.Primary)
+            if (@event is MouseButtonEvent mouse && mouse.Button == MouseButton.Primary && mouse.State == MouseButtonState.Down)
             {
                 // Blur if nobody told us they were focused.
                 FocusChange(updateContext, (result as FocusChanged)?.To);

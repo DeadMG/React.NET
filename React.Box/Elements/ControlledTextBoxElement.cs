@@ -63,6 +63,8 @@ namespace React.Box.Elements
         {
             if (@event is MouseButtonEvent mouseButton)
             {
+                if (!elementState.BoundingBox.IsInBounds(mouseButton.X, mouseButton.Y)) return null;
+
                 bool focused = mouseButton.Button == MouseButton.Primary && mouseButton.State == MouseButtonState.Down;
 
                 var next = this.OnTextMouse(props.TextState, mouseButton, elementState);
