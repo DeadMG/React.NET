@@ -147,6 +147,16 @@ namespace React.Box.UnitTests
         }
 
         [Test]
+        public void OnlyTheFocusedElementSeesKeys()
+        {
+            Frame(Key("x"));
+            Frame(Click(2, FirstBox));
+            Frame(Key("x"));
+
+            Assert.That(last.States.SelectMany(s => s.Events).OfType<KeyboardEvent>(), Is.Empty);
+        }
+
+        [Test]
         public void DraggingOnlySelectsInTheTextBoxItStartedIn()
         {
             Frame(Press(1, SecondBox));

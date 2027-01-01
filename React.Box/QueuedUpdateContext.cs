@@ -54,18 +54,19 @@ namespace React.Box
         {
             return Task.Run(() =>
             {
+                var targetters = context.AllImplementing<IEventTargetter>().ToArray();
                 var resultHandlers = context.AllImplementing<IEventResultHandler>().ToArray();
 
                 while (queuedUpdates.TryDequeue(out var update))
                 {
-                    HandleUpdate(bounds, update, resultHandlers);
+                    HandleUpdate(bounds, update, targetters, resultHandlers);
                 }
 
                 renderer.RenderFrame(currentElementState);
             });
         }
 
-        private void HandleUpdate(Bounds bounds, Update update, IEventResultHandler[] resultHandlers)
+        private void HandleUpdate(Bounds bounds, Update update, IEventTargetter[] targetters, IEventResultHandler[] resultHandlers)
         {
             var resultQueue = new LocalQueue();
             if (update.UserDefinedAction != null)
@@ -74,10 +75,12 @@ namespace React.Box
             }
             else
             {
-                var result = currentElementState.FireEvent(update.ExternalEvent);
+                // Earlier events in the frame can move the focus, so targets are only chosen now.
+                var @event = targetters.Aggregate(update.ExternalEvent, (current, targetter) => targetter.Target(current));
+                var result = currentElementState.FireEvent(@event);
                 foreach (var handler in resultHandlers)
                 {
-                    handler.ProcessEventResult(resultQueue, update.ExternalEvent, result);
+                    handler.ProcessEventResult(resultQueue, @event, result);
                 }
             }
 
@@ -93,7 +96,7 @@ namespace React.Box
 
             foreach(var item in resultQueue.Updates)
             {
-                HandleUpdate(bounds, item, resultHandlers);
+                HandleUpdate(bounds, item, targetters, resultHandlers);
             }
         }
 

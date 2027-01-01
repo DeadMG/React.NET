@@ -162,6 +162,40 @@ namespace React.Box.UnitTests
             Assert.That(results, Is.EqualTo(new (IEvent, IEventResult)[] { (handled, expected), (ignored, null) }));
         }
 
+        private class Targetter : IEventTargetter
+        {
+            public Func<IEvent, IEvent> OnTarget { get; set; }
+
+            public IEvent Target(IEvent @event) => OnTarget(@event);
+        }
+
+        [Test]
+        public async Task EventsAreTargettedJustBeforeTheyAreFired()
+        {
+            var root = new MockElement();
+            var (first, second) = (new MockEvent(), new MockEvent());
+            var (firstTargetted, secondTargetted) = (new MockEvent(), new MockEvent());
+            var results = new List<IEvent>();
+            var targetter = new Targetter
+            {
+                OnTarget = @event =>
+                {
+                    if (@event == first) return firstTargetted;
+                    Assert.That(root.States[0].Events, Is.EqualTo(new[] { firstTargetted }));
+                    return secondTargetted;
+                }
+            };
+            var handler = new ResultHandler { OnResult = (_, @event, _) => results.Add(@event) };
+            var updater = new QueuedUpdateContext(root, renderer, new TypedComponentContext().Add(targetter).Add(handler), bounds);
+
+            updater.OnNextUpdate(first);
+            updater.OnNextUpdate(second);
+            await updater.RenderFrame(bounds);
+
+            Assert.That(root.States[1].Events, Is.EqualTo(new[] { secondTargetted }));
+            Assert.That(results, Is.EqualTo(new[] { firstTargetted, secondTargetted }));
+        }
+
         [Test]
         public async Task UpdatesQueuedByResultHandlersRunBeforeTheNextInput()
         {
