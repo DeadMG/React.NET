@@ -157,6 +157,19 @@ namespace React.Box.UnitTests
         }
 
         [Test]
+        public void KeysGoToTheTextBoxWithACaretWithoutAFocusContext()
+        {
+            updater = new QueuedUpdateContext(TextBoxes.CreateElement(this), new MockRenderer(), new TypedComponentContext(), bounds);
+
+            Frame(Key("x"));
+            AssertContents("aaaa", "bbbb");
+
+            Frame(Click(2, SecondBox));
+            Frame(Key("x"));
+            AssertContents("aaaa", "bbx[]bb");
+        }
+
+        [Test]
         public void DraggingOnlySelectsInTheTextBoxItStartedIn()
         {
             Frame(Press(1, SecondBox));
@@ -166,6 +179,20 @@ namespace React.Box.UnitTests
             Frame(Release(1, FirstBox));
 
             AssertContents("aaaa", "b[bb]b");
+        }
+
+        [Test]
+        public void DraggingOutOfATextBoxIsAlsoSeenByTheElementEntered()
+        {
+            last = new MockElement(100, 50);
+            var move = Move(3, FirstBox, 2, 2 * MockRenderer.LineHeight + 5);
+
+            Frame(Press(1, FirstBox));
+            Frame(Move(1, FirstBox, 3, FirstBox));
+            Frame(move);
+
+            AssertContents("a[aa]a", "bbbb");
+            Assert.That(last.States.SelectMany(s => s.Events), Is.EqualTo(new[] { move }));
         }
 
         [Test]

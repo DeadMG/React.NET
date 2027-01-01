@@ -50,6 +50,13 @@ namespace React.Core.UnitTests
         }
 
         [Test]
+        public void APathIsNotAPrefixOfNoPath()
+        {
+            Assert.That(Path().IsPrefixOf(null), Is.False);
+            Assert.That(Path("a").IsPrefixOf(null), Is.False);
+        }
+
+        [Test]
         public void EndsWithComparesTheLastSegment()
         {
             Assert.That(Path("a", "b").EndsWith("b"), Is.True);

@@ -12,5 +12,11 @@ namespace React.Box.Events
 
             return true;
         }
+
+        /// <summary>Whether an element's result means that no other element gets the event.</summary>
+        public static bool StopsAt(this IEvent @event, IEventResult? result)
+        {
+            return result != null && (@event is not ITargettedEvent targetted || targetted.StopsWhenHandled);
+        }
     }
 }

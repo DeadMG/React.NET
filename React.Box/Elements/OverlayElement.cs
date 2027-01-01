@@ -41,7 +41,7 @@ namespace React.Box.Elements
         public IEventResult? FireEvent(IEvent @event)
         {
             var result = overlay.FireEvent(@event);
-            if (result != null && @event is not ITargettedEvent) return result;
+            if (@event.StopsAt(result)) return result;
 
             return child.FireEvent(@event);
         }

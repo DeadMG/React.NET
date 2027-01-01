@@ -174,6 +174,22 @@ namespace React.Box.UnitTests
         }
 
         [Test]
+        public void KeysAreOfferedToEveryChildUntilOneHandlesThemWithoutAFocusContext()
+        {
+            var children = new[] { new MockElement(), new MockElement(), new MockElement() };
+            var result = new MockResult();
+            var key = new KeyboardEvent("x", "x", true);
+
+            var state = Horizontal(children).Update(null, Context(), bounds);
+            state.FireEvent(key);
+            Assert.That(children.Select(c => c.LastState.Events.Count), Is.EqualTo(new[] { 1, 1, 1 }));
+
+            children[1].LastState.OnEvent = _ => result;
+            Assert.That(state.FireEvent(key), Is.SameAs(result));
+            Assert.That(children.Select(c => c.LastState.Events.Count), Is.EqualTo(new[] { 2, 2, 1 }));
+        }
+
+        [Test]
         public void PathsListKeysAndPositionsFromTheRootDown()
         {
             var key = Guid.NewGuid();
