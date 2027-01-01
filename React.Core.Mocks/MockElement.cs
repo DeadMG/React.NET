@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace React.Core.Mocks
 {
     /// <summary>An element of a fixed size that records how it was updated.</summary>
-    public class MockElement : IElement
+    public class MockElement : IElement<MockElementState>
     {
         private readonly int width;
         private readonly int height;
@@ -18,7 +18,7 @@ namespace React.Core.Mocks
         public List<MockElementState> States { get; } = new List<MockElementState>();
         public MockElementState LastState => States[States.Count - 1];
 
-        public IElementState Update(IElementState? existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path)
+        public MockElementState Update(IElementState? existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path)
         {
             var state = new MockElementState(existing, renderContext, bounds, new Bounds(bounds.X, bounds.Y, width, height), path.Materialise());
             States.Add(state);

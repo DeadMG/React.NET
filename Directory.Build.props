@@ -17,6 +17,11 @@
     <GenerateAssemblyVersionAttribute>false</GenerateAssemblyVersionAttribute>
   </PropertyGroup>
 
+  <!-- An element whose type of state doesn't matter. Aliases only apply to the project they are in, so every React project gets its own. -->
+  <ItemGroup Condition="$(MSBuildProjectName.StartsWith('React.'))">
+    <Using Include="React.Core.IElement&lt;React.Core.IElementState&gt;" Alias="IElement" />
+  </ItemGroup>
+
   <!-- Settings shared by the test projects, which are named after the library they test. -->
   <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.UnitTests'))">
     <OutputType>Exe</OutputType>
