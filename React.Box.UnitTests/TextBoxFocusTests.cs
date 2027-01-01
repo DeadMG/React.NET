@@ -43,21 +43,15 @@ namespace React.Box.UnitTests
         private readonly Guid firstKey = Guid.NewGuid();
         private readonly Guid secondKey = Guid.NewGuid();
         private readonly Guid addedKey = Guid.NewGuid();
-        private TextState first;
-        private TextState second;
-        private TextState added;
+        private TextState first = Text("aaaa");
+        private TextState second = Text("bbbb");
+        private TextState added = Text("cccc");
         private bool showAdded;
-        private MockElement last;
+        private MockElement last = new MockElement();
         private QueuedUpdateContext updater;
 
-        [SetUp]
-        public void SetUp()
+        public TextBoxFocusTests()
         {
-            first = Text("aaaa");
-            second = Text("bbbb");
-            added = Text("cccc");
-            showAdded = false;
-            last = new MockElement();
             updater = new QueuedUpdateContext(TextBoxes.CreateElement(this), new MockRenderer(), new TypedComponentContext().Add(FocusContext.Create()), bounds);
         }
 

@@ -11,7 +11,6 @@ namespace React.DirectRenderer
     {
         private readonly IntPtr hwnd;
 
-        public readonly SharpDX.DXGI.SwapChain swapChain;
         public readonly SharpDX.Direct2D1.WindowRenderTarget d2dTarget;
         public readonly SharpDX.DirectWrite.Factory fontFactory;
         public readonly SharpDX.Direct2D1.Factory d2dFactory;
@@ -59,20 +58,19 @@ namespace React.DirectRenderer
             return new TextElementState(existing as TextElementState, t, context, bounds, path);
         }
 
-        public IElementState UpdateSolidColourElementState(IElementState existing, SolidColourElement b2, RenderContext context, Bounds bounds, ElementPathBuilder path)
+        public IElementState UpdateSolidColourElementState(IElementState? existing, SolidColourElement b2, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             return new SolidColourElementState(existing as SolidColourElementState, b2, context, bounds, path);
         }
 
-        public IElementState UpdateImageElementState(IElementState existing, ImageElement b2, RenderContext context, Bounds bounds, ElementPathBuilder path)
+        public IElementState UpdateImageElementState(IElementState? existing, ImageElement b2, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             return new ImageElementState(existing as ImageElementState, b2, context, bounds);
         }
 
         public static Renderer AssertRendererType(IRenderer renderer)
         {
-            if (!(renderer is Renderer)) throw new InvalidOperationException("Can't render D2D compnents with a non-D2D renderer");
-            return renderer as Renderer;
+            return renderer as Renderer ?? throw new InvalidOperationException("Can't render D2D compnents with a non-D2D renderer");
         }
     }
 }

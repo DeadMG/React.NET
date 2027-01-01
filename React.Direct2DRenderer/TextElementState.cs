@@ -13,7 +13,7 @@ namespace React.DirectRenderer
         private readonly List<IElementState> children;
         private readonly TextElementProps props;
 
-        public TextElementState(TextElementState existing, TextElement element, RenderContext context, Bounds bounds, ElementPathBuilder path)
+        public TextElementState(TextElementState? existing, TextElement element, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             props = element.Props;
             format = existing?.format ?? new SharpDX.DirectWrite.TextFormat(Renderer.AssertRendererType(context.Renderer).fontFactory, "Times New Roman", 18);

@@ -9,7 +9,7 @@ namespace React.DirectRenderer
         private readonly System.Drawing.Image sourceImage;
         private readonly Bounds bounds;
 
-        public ImageElementState(ImageElementState existing, ImageElement other, RenderContext context, Bounds bounds)
+        public ImageElementState(ImageElementState? existing, ImageElement other, RenderContext context, Bounds bounds)
         {
             if (existing != null && ReferenceEquals(existing.sourceImage, other.Props.Image))
             {

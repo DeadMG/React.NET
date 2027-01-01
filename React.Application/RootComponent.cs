@@ -24,9 +24,9 @@ namespace React.Application
         {
             return new LineElement(new LineProps(LineDirection.Vertical),
                 new TextElement(new TextElementProps("React.NET sample")),
-                MenuComponent.CreateElement(null),
+                MenuComponent.CreateElement(new EmptyProps()),
                 new LineElement(new LineProps(LineDirection.Horizontal),
-                    ProjectViewerComponent.CreateElement(null),
+                    ProjectViewerComponent.CreateElement(new EmptyProps()),
                     new LineElement(new LineProps(LineDirection.Horizontal),
                         new TextElement(new TextElementProps("Clicked:")),
                         HandleEvents.With((e, s) => this.TextClicked(e, s, state, dispatch),

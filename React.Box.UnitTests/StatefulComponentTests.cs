@@ -50,7 +50,7 @@ namespace React.Box.UnitTests
         private readonly Props props = new Props();
         private readonly MockUpdateContext updates = new MockUpdateContext();
 
-        private IElementState Update(IElementState existing) => Component.CreateElement(props).Update(existing, Context(updateContext: updates), bounds);
+        private IElementState Update(IElementState? existing) => Component.CreateElement(props).Update(existing, Context(updateContext: updates), bounds);
 
         [Test]
         public void FirstRenderUsesTheInitialState()
@@ -74,6 +74,12 @@ namespace React.Box.UnitTests
 
             Update(state);
             Assert.That(props.States, Is.EqualTo(new[] { "initial", "changed" }));
+        }
+
+        [Test]
+        public void StateCannotBeSetBeforeTheFirstRender()
+        {
+            Assert.Throws<InvalidOperationException>(() => new Component(props).SetState(state => "changed"));
         }
 
         [Test]
@@ -152,7 +158,7 @@ namespace React.Box.UnitTests
         [Test]
         public void ComponentsWithoutPropsCanUseADefaultConstructor()
         {
-            AssertBounds(NoPropsComponent.CreateElement(null).Update(null, Context(), bounds).BoundingBox, 10, 20, 5, 5);
+            AssertBounds(NoPropsComponent.CreateElement(new EmptyProps()).Update(null, Context(), bounds).BoundingBox, 10, 20, 5, 5);
         }
     }
 }

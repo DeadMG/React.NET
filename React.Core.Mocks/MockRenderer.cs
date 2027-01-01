@@ -13,12 +13,12 @@ namespace React.Core.Mocks
             return new MockTextElementState(existing, element, context, bounds);
         }
 
-        public IElementState UpdateSolidColourElementState(IElementState existing, SolidColourElement element, RenderContext context, Bounds bounds, ElementPathBuilder path)
+        public IElementState UpdateSolidColourElementState(IElementState? existing, SolidColourElement element, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             return new MockPrimitiveState(existing, element, context, bounds);
         }
 
-        public IElementState UpdateImageElementState(IElementState existing, ImageElement element, RenderContext context, Bounds bounds, ElementPathBuilder path)
+        public IElementState UpdateImageElementState(IElementState? existing, ImageElement element, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             return new MockPrimitiveState(existing, element, context, bounds);
         }
@@ -30,7 +30,7 @@ namespace React.Core.Mocks
 
     public class MockPrimitiveState : IElementState
     {
-        public MockPrimitiveState(IElementState existing, IElement element, RenderContext context, Bounds bounds)
+        public MockPrimitiveState(IElementState? existing, IElement element, RenderContext context, Bounds bounds)
         {
             this.Existing = existing;
             this.Element = element;
@@ -38,7 +38,7 @@ namespace React.Core.Mocks
             this.BoundingBox = bounds;
         }
 
-        public IElementState Existing { get; }
+        public IElementState? Existing { get; }
         public IElement Element { get; }
         public RenderContext Context { get; }
         public Bounds BoundingBox { get; protected set; }
@@ -57,7 +57,7 @@ namespace React.Core.Mocks
     {
         private readonly TextElementProps props;
 
-        public MockTextElementState(IElementState existing, TextElement element, RenderContext context, Bounds bounds)
+        public MockTextElementState(IElementState? existing, TextElement element, RenderContext context, Bounds bounds)
             : base(existing, element, context, bounds)
         {
             props = element.Props;

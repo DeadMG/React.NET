@@ -16,7 +16,7 @@ namespace React.Box.Elements
             return new FixedWidthElementState(Width, bounds);
         }
 
-        public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path)
+        public IElementState Update(IElementState? existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path)
         {
             return Update(existing as FixedWidthElementState, renderContext, bounds, path);
         }

@@ -17,7 +17,7 @@ namespace React.Application
 
             Point? previousLocation = currentPoint();
 
-            Device.MouseInput += (object sender, MouseInputEventArgs e) =>
+            Device.MouseInput += (object? sender, MouseInputEventArgs e) =>
             {
                 var newLocation = currentPoint();
                 if (newLocation == null) return;
@@ -36,7 +36,7 @@ namespace React.Application
                 Mouse?.Invoke(new MouseButtonEvent(newLocation.Value.X, newLocation.Value.Y, MouseButton.Primary, e.ButtonFlags == MouseButtonFlags.LeftButtonDown ? MouseButtonState.Down : MouseButtonState.Up));
             };
 
-            Device.KeyboardInput += (object sender, KeyboardInputEventArgs e) =>
+            Device.KeyboardInput += (object? sender, KeyboardInputEventArgs e) =>
             {
                 uint virtualKey = (uint)e.Key;
                 uint scanCode = (uint)e.MakeCode;
@@ -118,11 +118,11 @@ namespace React.Application
 
                 var str = GetCharsFromKeys((uint)e.Key, (uint)e.MakeCode);
 
-                Keyboard(new KeyboardEvent(builder.ToString(), str, wasUp));
+                Keyboard?.Invoke(new KeyboardEvent(builder.ToString(), str, wasUp));
             };
         }
 
-        public static string GetCharsFromKeys(uint virtualKey, uint keys)
+        public static string? GetCharsFromKeys(uint virtualKey, uint keys)
         {
             var buf = new StringBuilder(256);
             var keyboardState = new byte[256];
@@ -132,9 +132,9 @@ namespace React.Application
             return buf.ToString();
         }
 
-        public event Action<KeyboardEvent> Keyboard;
-        public event Action<MouseButtonEvent> Mouse;
-        public event Action<MouseMoveEvent> MouseMove;
+        public event Action<KeyboardEvent>? Keyboard;
+        public event Action<MouseButtonEvent>? Mouse;
+        public event Action<MouseMoveEvent>? MouseMove;
 
         [DllImport("user32.dll")]
         private static extern int GetKeyNameTextW(uint lParam, [Out, MarshalAs(UnmanagedType.LPWStr, SizeConst = 512)]StringBuilder receivingBuffer, int bufferSize);

@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 namespace React.Core.Mocks
@@ -13,27 +14,27 @@ namespace React.Core.Mocks
             return Enumerable.Empty<T>();
         }
 
-        public T Get<T>()
+        public T Get<T>() where T : notnull
         {
             throw new InvalidOperationException();
         }
 
-        public bool TryGet<T>(out T result)
+        public bool TryGet<T>([MaybeNullWhen(false)] out T result) where T : notnull
         {
-            result = default(T);
+            result = default;
             return false;
         }
     }
 
     public static class Rendering
     {
-        public static RenderContext Context(IComponentContext componentContext = null, IUpdateContext updateContext = null)
+        public static RenderContext Context(IComponentContext? componentContext = null, IUpdateContext? updateContext = null)
         {
             return new RenderContext(new MockRenderer(), componentContext ?? new MockComponentContext(), updateContext ?? new MockUpdateContext(), new HashSet<IDisposable>());
         }
 
         /// <summary>Updates an element as the root of the tree.</summary>
-        public static IElementState Update(this IElement element, IElementState existing, RenderContext context, Bounds bounds)
+        public static IElementState Update(this IElement element, IElementState? existing, RenderContext context, Bounds bounds)
         {
             return element.Update(existing, context, bounds, new ElementPathBuilder());
         }

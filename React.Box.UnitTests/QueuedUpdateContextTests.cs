@@ -41,10 +41,10 @@ namespace React.Box.UnitTests
                 this.disposables = new Queue<IDisposable[]>(disposables);
             }
 
-            public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path)
+            public IElementState Update(IElementState? existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path)
             {
                 foreach (var disposable in disposables.Dequeue()) renderContext.Disposables.Add(disposable);
-                return new MockElementState(existing, renderContext, bounds, bounds);
+                return new MockElementState(existing, renderContext, bounds, bounds, path.Materialise());
             }
         }
 
@@ -90,7 +90,7 @@ namespace React.Box.UnitTests
             await updater.RenderFrame(bounds);
 
             Assert.That(ran, Is.True);
-            Assert.That(((MockElementState)renderer.LastFrame.Existing).Events, Is.EqualTo(new[] { @event }));
+            Assert.That((renderer.LastFrame.Existing as MockElementState)?.Events, Is.EqualTo(new[] { @event }));
         }
 
         [Test]
@@ -138,15 +138,15 @@ namespace React.Box.UnitTests
 
         private class ResultHandler : IEventResultHandler
         {
-            public Action<IUpdateContext, IEvent, IEventResult> OnResult { get; set; }
+            public required Action<IUpdateContext, IEvent, IEventResult?> OnResult { get; set; }
 
-            public void ProcessEventResult(IUpdateContext updateContext, IEvent @event, IEventResult result) => OnResult(updateContext, @event, result);
+            public void ProcessEventResult(IUpdateContext updateContext, IEvent @event, IEventResult? result) => OnResult(updateContext, @event, result);
         }
 
         [Test]
         public async Task ResultHandlersAreGivenEachEventAndItsResult()
         {
-            var results = new List<(IEvent, IEventResult)>();
+            var results = new List<(IEvent, IEventResult?)>();
             var handler = new ResultHandler { OnResult = (_, @event, result) => results.Add((@event, result)) };
             var updater = new QueuedUpdateContext(new MockElement(), renderer, new TypedComponentContext().Add(handler), bounds);
             var handled = new MockEvent();
@@ -159,7 +159,7 @@ namespace React.Box.UnitTests
             updater.OnNextUpdate(ignored);
             await updater.RenderFrame(bounds);
 
-            Assert.That(results, Is.EqualTo(new (IEvent, IEventResult)[] { (handled, expected), (ignored, null) }));
+            Assert.That(results, Is.EqualTo(new (IEvent, IEventResult?)[] { (handled, expected), (ignored, null) }));
         }
 
         [Test]
@@ -193,12 +193,12 @@ namespace React.Box.UnitTests
         /// <summary>Runs an action whenever it is updated.</summary>
         private class ActingElement : IElement
         {
-            public Action<IUpdateContext> OnUpdate { get; set; }
+            public Action<IUpdateContext>? OnUpdate { get; set; }
 
-            public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path)
+            public IElementState Update(IElementState? existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path)
             {
                 OnUpdate?.Invoke(renderContext.UpdateContext);
-                return new MockElementState(existing, renderContext, bounds, bounds);
+                return new MockElementState(existing, renderContext, bounds, bounds, path.Materialise());
             }
         }
 
@@ -280,7 +280,7 @@ namespace React.Box.UnitTests
         /// <summary>Keeps the text outside the component, where a change is visible straight away.</summary>
         public class TextHolder
         {
-            public TextState Text { get; set; }
+            public required TextState Text { get; set; }
         }
 
         public class HeldTextBox : StatelessComponent<HeldTextBox>
@@ -297,7 +297,7 @@ namespace React.Box.UnitTests
         {
             var holder = new TextHolder { Text = new TextState(new List<TextPiece> { new TextPiece(text, false) }, null) };
             var context = new TypedComponentContext().Add(holder).Add(FocusContext.Create());
-            var updater = new QueuedUpdateContext(HeldTextBox.CreateElement(null), renderer, context, bounds);
+            var updater = new QueuedUpdateContext(HeldTextBox.CreateElement(new EmptyProps()), renderer, context, bounds);
 
             foreach (var events in frames)
             {

@@ -354,7 +354,7 @@ namespace React.Box.UnitTests
         [Test]
         public void MissingTextIsTreatedAsEmpty()
         {
-            Assert.That(new ControlledTextBoxProps(null, null).TextState.TextPieces, Is.Empty);
+            Assert.That(new ControlledTextBoxProps(null, _ => { }).TextState.TextPieces, Is.Empty);
             Assert.That(new TextPiece(null, false).Text, Is.EqualTo(""));
         }
     }

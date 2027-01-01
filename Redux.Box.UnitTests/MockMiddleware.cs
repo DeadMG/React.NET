@@ -13,7 +13,7 @@ namespace Redux.Box.UnitTests
             this.dispatch = dispatch;
         }
 
-        public IReduxStore<string, string> Store { get; private set; }
+        public IReduxStore<string, string>? Store { get; private set; }
 
         public void Dispatch(Action<string> next, string action, IReduxStore<string, string> root)
         {

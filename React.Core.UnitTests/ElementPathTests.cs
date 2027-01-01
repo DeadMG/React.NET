@@ -35,7 +35,7 @@ namespace React.Core.UnitTests
             Assert.That(Path("a", "b").GetHashCode(), Is.EqualTo(Path("a", "b").GetHashCode()));
             Assert.That(Path("a", "b") != Path("b", "a"), Is.True);
             Assert.That(Path("a") == null, Is.False);
-            Assert.That((ElementPath)null == null, Is.True);
+            Assert.That((ElementPath?)null == null, Is.True);
         }
 
         [TestCase("", true)]

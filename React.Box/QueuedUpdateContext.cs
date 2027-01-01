@@ -23,8 +23,8 @@ namespace React.Box
 
         private class Update
         {
-            public Action UserDefinedAction { get; set; }
-            public IEvent ExternalEvent { get; set; }
+            public Action? UserDefinedAction { get; set; }
+            public IEvent? ExternalEvent { get; set; }
         }
 
         public void OnNextUpdate(Action a)
@@ -72,7 +72,7 @@ namespace React.Box
             {
                 update.UserDefinedAction();
             }
-            else
+            else if (update.ExternalEvent != null)
             {
                 // Earlier events in the frame can move the focus, so targets are only chosen now.
                 var result = currentElementState.FireEvent(update.ExternalEvent);

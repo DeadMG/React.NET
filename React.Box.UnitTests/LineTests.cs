@@ -13,13 +13,13 @@ namespace React.Box.UnitTests
     {
         private static readonly Bounds bounds = new Bounds(10, 20, 100, 200);
 
-        private static LineElement Horizontal(params IElement[] children) => new LineElement(new LineProps(LineDirection.Horizontal), children);
-        private static LineElement Vertical(params IElement[] children) => new LineElement(new LineProps(LineDirection.Vertical), children);
+        private static LineElement Horizontal(params IElement?[] children) => new LineElement(new LineProps(LineDirection.Horizontal), children);
+        private static LineElement Vertical(params IElement?[] children) => new LineElement(new LineProps(LineDirection.Vertical), children);
 
         [Test]
         public void PropsAreRequired()
         {
-            Assert.Throws<InvalidOperationException>(() => new LineElement(null));
+            Assert.Throws<InvalidOperationException>(() => new LineElement(null!));
         }
 
         [Test]
