@@ -81,8 +81,6 @@ namespace React.Box.Elements
 
             if (@event is KeyboardEvent keyboard)
             {
-                if (!focusHandler.IsFocused(Id)) return null;
-
                 var next = this.OnKeyboardEvent(props.TextState, keyboard);
                 if (next != props.TextState)
                 {

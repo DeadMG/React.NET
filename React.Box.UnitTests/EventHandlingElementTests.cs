@@ -113,6 +113,20 @@ namespace React.Box.UnitTests
         }
 
         [Test]
+        public void KeysOnlyReachTheElementTheyAreFor()
+        {
+            var id = Guid.NewGuid();
+            var received = new List<IEvent>();
+            var key = new KeyboardEvent("x", "x", true);
+            var targetted = key.For(new ElementPath(new[] { id.ToString() }));
+
+            var state = HandleEvents.With(id, (IEvent e, MockElementState state, ElementPath path) => { received.Add(e); return null; }, child).Update(null, Context(), bounds);
+            state.FireEvents(key, key.For(new ElementPath(new[] { "other" })), targetted);
+
+            Assert.That(received, Is.EqualTo(new[] { targetted }));
+        }
+
+        [Test]
         public void PassesLayoutStateAndRenderingToItsChild()
         {
             var state = Update((e, state) => null, Update((e, state) => null));
