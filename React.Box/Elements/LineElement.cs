@@ -23,29 +23,29 @@ namespace React.Box.Elements
         {
         }
 
-        public LineElement(LineProps props, params IElement[] children)
+        public LineElement(LineProps props, params IElement?[] children)
             : this(props, children.Select(x => new Child { Element = x }).ToArray())
         {
         }
 
-        public LineElement(LineProps props, params Child[] children)
+        public LineElement(LineProps props, params Child?[] children)
         {
             if (props == null) throw new InvalidOperationException();
             this.Children = children;
             this.Props = props;
         }
 
-        public Child[] Children { get; }
+        public Child?[] Children { get; }
         public LineProps Props { get; }
     }
 
     public class LineState : IElementState
     {
         private readonly IComponentContext context;
-        private readonly Dictionary<string, IElementState> nestedElementStates = new Dictionary<string, IElementState>();
+        private readonly Dictionary<string, IElementState?> nestedElementStates = new Dictionary<string, IElementState?>();
         private readonly Dictionary<string, ElementPath> nestedElementPaths = new Dictionary<string, ElementPath>();
 
-        public LineState(LineState existing, LineElement e, RenderContext context, Bounds bounds, ElementPathBuilder path)
+        public LineState(LineState? existing, LineElement e, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             this.context = context.Context;
             var childBounds = bounds;
@@ -56,13 +56,13 @@ namespace React.Box.Elements
                 var result = path.With(key, () =>
                 {
                     nestedElementPaths[key] = path.Materialise();
-                    return child?.Element?.Update(existing?.nestedElementStates?.GetValueOrDefault(key), context, childBounds, path);
+                    return child?.Element?.Update(existing?.nestedElementStates.GetValueOrDefault(key), context, childBounds, path);
                 });
                 if (result != null) childBounds = childBounds.Remaining(e.Props.Direction, result.BoundingBox);
                 nestedElementStates[key] = result;
             }
 
-            BoundingBox = bounds.Sum(e.Props.Direction, nestedElementStates.Where(p => p.Value != null).Select(p => p.Value.BoundingBox));
+            BoundingBox = bounds.Sum(e.Props.Direction, nestedElementStates.Values.OfType<IElementState>().Select(state => state.BoundingBox));
         }
 
         public Bounds BoundingBox { get; }

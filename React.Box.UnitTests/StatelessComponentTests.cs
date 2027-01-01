@@ -107,7 +107,7 @@ namespace React.Box.UnitTests
         [Test]
         public void ComponentsWithoutPropsCanUseADefaultConstructor()
         {
-            AssertBounds(NoPropsComponent.CreateElement(null).Update(null, Context(), bounds).BoundingBox, 10, 20, 1, 2);
+            AssertBounds(NoPropsComponent.CreateElement(new EmptyProps()).Update(null, Context(), bounds).BoundingBox, 10, 20, 1, 2);
         }
 
         [Test]
@@ -116,7 +116,7 @@ namespace React.Box.UnitTests
             // The element creates its state by reflection, which wraps the exception.
             var exception = Assert.Catch(() => UnconstructibleComponent.CreateElement(new Props()).Update(null, Context(), bounds));
 
-            Assert.That(exception.GetBaseException(), Is.TypeOf<InvalidOperationException>());
+            Assert.That(exception?.GetBaseException(), Is.TypeOf<InvalidOperationException>());
         }
     }
 }

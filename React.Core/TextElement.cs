@@ -24,7 +24,7 @@
 
     public class TextElement : IElement<ITextElementState>
     {
-        public TextElement(TextElementProps props, params TextuallyPositionedChild[] children)
+        public TextElement(TextElementProps props, params TextuallyPositionedChild[]? children)
         {
             this.Props = props;
             this.Children = children ?? new TextuallyPositionedChild[0];
@@ -35,7 +35,7 @@
             return context.Renderer.UpdateTextElementState(existing, this, context, bounds, path);
         }
 
-        public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path)
+        public IElementState Update(IElementState? existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path)
         {
             return Update(existing as ITextElementState, renderContext, bounds, path);
         }

@@ -6,7 +6,7 @@ namespace React.Box.Elements
 {
     public class HandleEvents
     {
-        public static EventHandlingElement<T> With<T>(Func<IEvent, T, IEventResult> onEvent, IElement<T> child)
+        public static EventHandlingElement<T> With<T>(Func<IEvent, T, IEventResult?> onEvent, IElement<T> child)
             where T : class, IElementState
         {
             return new EventHandlingElement<T>(null, (@event, state, path) => onEvent(@event, state), child);
@@ -16,7 +16,7 @@ namespace React.Box.Elements
         /// Gives the handler a place of its own in the tree, so that events can be targetted at it.
         /// The handler is passed its path, which ends with the id.
         /// </summary>
-        public static EventHandlingElement<T> With<T>(Guid id, Func<IEvent, T, ElementPath, IEventResult> onEvent, IElement<T> child)
+        public static EventHandlingElement<T> With<T>(Guid id, Func<IEvent, T, ElementPath, IEventResult?> onEvent, IElement<T> child)
             where T : class, IElementState
         {
             return new EventHandlingElement<T>(id, onEvent, child);
@@ -26,7 +26,7 @@ namespace React.Box.Elements
     public class EventHandlingElement<T> : Element<EventHandlingElementState<T>, EventHandlingElement<T>>
         where T : class, IElementState
     {
-        public EventHandlingElement(Guid? id, Func<IEvent, T, ElementPath, IEventResult> onEvent, IElement<T> child)
+        public EventHandlingElement(Guid? id, Func<IEvent, T, ElementPath, IEventResult?> onEvent, IElement<T> child)
         {
             this.Id = id;
             this.OnEvent = onEvent;
@@ -34,7 +34,7 @@ namespace React.Box.Elements
         }
 
         public Guid? Id { get; }
-        public Func<IEvent, T, ElementPath, IEventResult> OnEvent { get; }
+        public Func<IEvent, T, ElementPath, IEventResult?> OnEvent { get; }
         public IElement<T> Child { get; }
     }
 
@@ -42,11 +42,11 @@ namespace React.Box.Elements
         where T : class, IElementState
     {
         private readonly IComponentContext context;
-        private readonly Func<IEvent, T, ElementPath, IEventResult> onEvent;
+        private readonly Func<IEvent, T, ElementPath, IEventResult?> onEvent;
         private readonly T nestedState;
         private readonly ElementPath ownPath;
 
-        public EventHandlingElementState(EventHandlingElementState<T> existing, EventHandlingElement<T> element, RenderContext context, Bounds bounds, ElementPathBuilder path)
+        public EventHandlingElementState(EventHandlingElementState<T>? existing, EventHandlingElement<T> element, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             this.context = context.Context;
             (ElementPath, T) UpdateChild() => (path.Materialise(), element.Child.Update(existing?.nestedState, context, bounds, path));

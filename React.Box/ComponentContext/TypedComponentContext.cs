@@ -1,6 +1,7 @@
 ﻿using React.Core;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
 namespace React.Box.ComponentContext
@@ -9,24 +10,28 @@ namespace React.Box.ComponentContext
     {
         private readonly Dictionary<Type, object> context = new Dictionary<Type, object>();
 
-        public TypedComponentContext Add<T>(T obj)
+        public TypedComponentContext Add<T>(T obj) where T : notnull
         {
             context.Add(typeof(T), obj);
             return this;
         }
 
-        public T Get<T>()
+        public T Get<T>() where T : notnull
         {
             if (context.TryGetValue(typeof(T), out var t)) return (T)t;
             throw new InvalidOperationException();
         }
 
-        public bool TryGet<T>(out T result)
+        public bool TryGet<T>([MaybeNullWhen(false)] out T result) where T : notnull
         {
-            bool success = context.TryGetValue(typeof(T), out var value);
-            if (success) result = (T)value;
-            else result = default(T);
-            return success;
+            if (context.TryGetValue(typeof(T), out var value))
+            {
+                result = (T)value;
+                return true;
+            }
+
+            result = default;
+            return false;
         }
 
         public IEnumerable<T> AllImplementing<T>()

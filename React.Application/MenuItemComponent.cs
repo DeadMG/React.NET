@@ -6,8 +6,8 @@ namespace React.Application
 {
     public class MenuItemProps
     {
-        public string Name { get; set; }
-        public Action OnClick { get; set; }
+        public required string Name { get; set; }
+        public Action? OnClick { get; set; }
     }
 
     public class MenuItemComponent : StatelessComponent<MenuItemProps, MenuItemComponent>

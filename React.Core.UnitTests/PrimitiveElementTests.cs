@@ -7,13 +7,13 @@ namespace React.Core.UnitTests
     {
         private readonly Bounds bounds = new Bounds(1, 2, 300, 400);
         private readonly RenderContext context = Rendering.Context();
-        private readonly IElementState existing = new MockElement().Update(null, null, new Bounds(0, 0, 0, 0));
+        private readonly IElementState existing = new MockElement().Update(null, Rendering.Context(), new Bounds(0, 0, 0, 0));
 
         [Test]
         public void TextElementIsUpdatedByTheRenderer()
         {
             var element = new TextElement(new TextElementProps("hello"));
-            var existingText = element.Update((IElementState)null, context, bounds);
+            var existingText = element.Update((IElementState?)null, context, bounds);
 
             var state = (MockTextElementState)element.Update(existingText, context, bounds);
 
@@ -42,7 +42,7 @@ namespace React.Core.UnitTests
         [Test]
         public void ImageElementIsUpdatedByTheRenderer()
         {
-            var element = new ImageElement(new ImageElementProps(null));
+            var element = new ImageElement(new ImageElementProps(null!));
 
             var state = (MockPrimitiveState)element.Update(existing, context, bounds);
 

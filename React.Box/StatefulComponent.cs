@@ -9,7 +9,7 @@ namespace React.Box
         where C : StatefulComponent<P, S, C>
     {
         internal S state;
-        internal IUpdateContext updateContext;
+        internal IUpdateContext? updateContext;
 
         public StatefulComponent(S initialState)
         {
@@ -25,11 +25,13 @@ namespace React.Box
 
         public Task SetState(Func<S, S> newState)
         {
-            var source = new TaskCompletionSource<object>();
+            if (updateContext == null) throw new InvalidOperationException("Can't set the state of a component before it is first rendered.");
+
+            var source = new TaskCompletionSource();
             updateContext.OnNextUpdate(() =>
             {
                 state = newState(state);
-                source.TrySetResult(null);
+                source.TrySetResult();
             });
             return source.Task;
         }

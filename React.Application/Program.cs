@@ -51,7 +51,7 @@ namespace React.Application
                         .Add(ReduxComponentContext.For(store))
                         .Add(FocusContext.Create());
 
-                    var rootElement = RootComponent.CreateElement(null);
+                    var rootElement = RootComponent.CreateElement(new EmptyProps());
                     backgroundUpdater = new QueuedUpdateContext(rootElement, renderer, context, bounds);
                     eventSource.Mouse += backgroundUpdater.OnNextUpdate;
                     eventSource.Keyboard += backgroundUpdater.OnNextUpdate;

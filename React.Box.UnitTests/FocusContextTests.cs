@@ -13,25 +13,18 @@ namespace React.Box.UnitTests
     {
         private readonly ElementPath first = Path(Guid.NewGuid());
         private readonly ElementPath second = Path(Guid.NewGuid());
-        private IFocusContext focus;
-        private MockUpdateContext updates;
-
-        [SetUp]
-        public void SetUp()
-        {
-            focus = FocusContext.Create();
-            updates = new MockUpdateContext();
-        }
+        private readonly IFocusContext focus = FocusContext.Create();
+        private readonly MockUpdateContext updates = new MockUpdateContext();
 
         private static MouseButtonEvent Mouse(MouseButtonState state, MouseButton button = MouseButton.Primary) => new MouseButtonEvent(1, 2, button, state);
 
         private static ElementPath Path(Guid id) => new ElementPath(new[] { "0", id.ToString() });
 
-        private void Process(IEvent @event, IEventResult result) => ((IEventResultHandler)focus).ProcessEventResult(updates, @event, result);
-        private void Press(IEventResult result) => Process(Mouse(MouseButtonState.Down), result);
+        private void Process(IEvent @event, IEventResult? result) => ((IEventResultHandler)focus).ProcessEventResult(updates, @event, result);
+        private void Press(IEventResult? result) => Process(Mouse(MouseButtonState.Down), result);
         private void Focus(ElementPath path) => Press(new FocusChanged { To = path });
 
-        private (ElementPath, ElementPath)[] Changes => updates.Events.Cast<FocusChangeEvent>().Select(e => (e.From, e.To)).ToArray();
+        private (ElementPath?, ElementPath?)[] Changes => updates.Events.Cast<FocusChangeEvent>().Select(e => (e.From, e.To)).ToArray();
 
         [Test]
         public void NothingIsFocusedAtFirst()
@@ -45,7 +38,7 @@ namespace React.Box.UnitTests
             Focus(first);
 
             Assert.That(focus.Focused, Is.EqualTo(first));
-            Assert.That(Changes, Is.EqualTo(new (ElementPath, ElementPath)[] { (null, first) }));
+            Assert.That(Changes, Is.EqualTo(new (ElementPath?, ElementPath?)[] { (null, first) }));
         }
 
         [Test]
@@ -55,7 +48,7 @@ namespace React.Box.UnitTests
             Focus(second);
 
             Assert.That(focus.Focused, Is.EqualTo(second));
-            Assert.That(Changes, Is.EqualTo(new (ElementPath, ElementPath)[] { (null, first), (first, second) }));
+            Assert.That(Changes, Is.EqualTo(new (ElementPath?, ElementPath?)[] { (null, first), (first, second) }));
         }
 
         [Test]
@@ -76,7 +69,7 @@ namespace React.Box.UnitTests
             Press(handled ? new Handled() : null);
 
             Assert.That(focus.Focused, Is.Null);
-            Assert.That(Changes, Is.EqualTo(new (ElementPath, ElementPath)[] { (null, first), (first, null) }));
+            Assert.That(Changes, Is.EqualTo(new (ElementPath?, ElementPath?)[] { (null, first), (first, null) }));
         }
 
         [Test]

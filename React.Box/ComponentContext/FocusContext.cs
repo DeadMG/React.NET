@@ -30,7 +30,7 @@ namespace React.Box.ComponentContext
             });
         }
 
-        public void ProcessEventResult(IUpdateContext updateContext, IEvent @event, IEventResult result)
+        public void ProcessEventResult(IUpdateContext updateContext, IEvent @event, IEventResult? result)
         {
             if (@event is MouseButtonEvent mouse && mouse.Button == MouseButton.Primary && mouse.State == MouseButtonState.Down)
             {

@@ -10,7 +10,7 @@ namespace React.Box.Elements
 {
     public class TextPiece
     {
-        public TextPiece(string text, bool selected)
+        public TextPiece(string? text, bool selected)
         {
             this.Text = text ?? "";
             this.Selected = selected;
@@ -22,7 +22,7 @@ namespace React.Box.Elements
 
     public class TextState
     {
-        public TextState(List<TextPiece> pieces, int? selectionStartIndex)
+        public TextState(List<TextPiece>? pieces, int? selectionStartIndex)
         {
             this.TextPieces = pieces ?? new List<TextPiece>();
             this.SelectionStartIndex = selectionStartIndex;
@@ -34,7 +34,7 @@ namespace React.Box.Elements
 
     public class ControlledTextBoxProps
     {
-        public ControlledTextBoxProps(TextState textState, Action<TextState> onTextStateChange)
+        public ControlledTextBoxProps(TextState? textState, Action<TextState> onTextStateChange)
         {
             this.TextState = textState ?? new TextState(null, null);
             this.OnTextStateChange = onTextStateChange;
@@ -305,9 +305,9 @@ namespace React.Box.Elements
             // If we WERE in bounds, but now we're not, that's a drag end.
             if (!elementState.BoundingBox.IsInBounds(moveEvent.ToX, moveEvent.ToY))
             {
-                if (moveEvent.FromX.HasValue)
+                if (moveEvent.FromX is int fromX && moveEvent.FromY is int fromY)
                 {
-                    if (elementState.BoundingBox.IsInBounds(moveEvent.FromX.Value, moveEvent.FromY.Value))
+                    if (elementState.BoundingBox.IsInBounds(fromX, fromY))
                     {
                         if (existing.SelectionStartIndex.HasValue)
                         {

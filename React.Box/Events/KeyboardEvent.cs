@@ -9,7 +9,7 @@ namespace React.Box.Events
     /// </summary>
     public class KeyboardEvent : IEvent, ITargettedEvent
     {
-        public KeyboardEvent(string keyName, string textValue, bool wasUp)
+        public KeyboardEvent(string keyName, string? textValue, bool wasUp)
         {
             this.KeyName = keyName;
             this.WasUp = wasUp;
@@ -17,7 +17,7 @@ namespace React.Box.Events
         }
 
         public string KeyName { get; }
-        public string TextValue { get; }
+        public string? TextValue { get; }
         public bool WasUp { get; }
 
         public bool IsOnPath(ElementPath path, IComponentContext context) => !context.TryGet<IFocusContext>(out var focus) || path.IsPrefixOf(focus.Focused);

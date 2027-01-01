@@ -4,6 +4,6 @@ namespace React.Box.ComponentContext
 {
     public interface IEventResultHandler
     {
-        void ProcessEventResult(IUpdateContext updateContext, IEvent @event, IEventResult result);
+        void ProcessEventResult(IUpdateContext updateContext, IEvent @event, IEventResult? result);
     }
 }

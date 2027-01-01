@@ -10,6 +10,6 @@ namespace React.Box.Events
         public required int ToX { get; set; }
         public required int ToY { get; set; }
 
-        public bool IsInBounds(Bounds bounds) => (FromX.HasValue && bounds.IsInBounds(FromX.Value, FromY.Value)) || bounds.IsInBounds(ToX, ToY);
+        public bool IsInBounds(Bounds bounds) => (FromX is int fromX && FromY is int fromY && bounds.IsInBounds(fromX, fromY)) || bounds.IsInBounds(ToX, ToY);
     }
 }

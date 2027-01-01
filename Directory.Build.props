@@ -5,6 +5,7 @@
     <TargetFramework>net11.0-windows</TargetFramework>
     <!-- Lets the solution build on non-Windows machines too. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
     <!-- Each library and application sets these in its own Properties/AssemblyInfo.cs. -->
     <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
     <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>

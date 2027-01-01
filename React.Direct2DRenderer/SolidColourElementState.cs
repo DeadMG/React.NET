@@ -8,7 +8,7 @@ namespace React.DirectRenderer
         private readonly IElementState child;
         private readonly SolidColourElement element;
 
-        public SolidColourElementState(SolidColourElementState existing, SolidColourElement other, RenderContext context, Bounds bounds, ElementPathBuilder path)
+        public SolidColourElementState(SolidColourElementState? existing, SolidColourElement other, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             element = other;
             brush = existing?.brush ?? new SharpDX.Direct2D1.SolidColorBrush(Renderer.AssertRendererType(context.Renderer).d2dTarget, new SharpDX.Mathematics.Interop.RawColor4

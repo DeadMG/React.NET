@@ -22,8 +22,8 @@ namespace React.Box.UnitTests
             public List<MockElementState> States => inner.States;
             public MockElementState LastState => inner.LastState;
 
-            public MockElementState Update(MockElementState existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path) => (MockElementState)inner.Update(existing, renderContext, bounds, path);
-            public IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path) => Update(existing as MockElementState, renderContext, bounds, path);
+            public MockElementState Update(MockElementState? existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path) => (MockElementState)inner.Update(existing, renderContext, bounds, path);
+            public IElementState Update(IElementState? existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path) => Update(existing as MockElementState, renderContext, bounds, path);
         }
 
         private class MockResult : IEventResult
@@ -32,7 +32,7 @@ namespace React.Box.UnitTests
 
         private readonly TypedMockElement child = new TypedMockElement();
 
-        private IElementState Update(Func<IEvent, MockElementState, IEventResult> onEvent, IElementState existing = null)
+        private IElementState Update(Func<IEvent, MockElementState, IEventResult?> onEvent, IElementState? existing = null)
         {
             return HandleEvents.With(onEvent, child).Update(existing, Context(), bounds);
         }
@@ -87,12 +87,12 @@ namespace React.Box.UnitTests
         public void AnElementWithAnIdIsGivenAPathEndingWithIt()
         {
             var id = Guid.NewGuid();
-            ElementPath received = null;
+            ElementPath? received = null;
 
             var state = new StretchElement(HandleEvents.With(id, (IEvent e, MockElementState state, ElementPath path) => { received = path; return null; }, child)).Update(null, Context(), bounds);
             state.FireEvent(new MockEvent());
 
-            Assert.That(received.Path, Is.EqualTo(new[] { id.ToString() }));
+            Assert.That(received?.Path, Is.EqualTo(new[] { id.ToString() }));
             Assert.That(child.LastState.Path, Is.EqualTo(received));
         }
 
@@ -115,7 +115,7 @@ namespace React.Box.UnitTests
 
         private class MockFocusContext : IFocusContext
         {
-            public ElementPath Focused { get; set; }
+            public ElementPath? Focused { get; set; }
         }
 
         [Test]

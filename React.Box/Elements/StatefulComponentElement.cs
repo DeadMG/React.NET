@@ -22,7 +22,7 @@ namespace React.Box.Elements
             var normalConstructor = typeof(C).GetConstructor(new Type[] { typeof(P) });
             if (normalConstructor != null)
             {
-                return (C)normalConstructor.Invoke(new object[] { currentProps });
+                return (C)normalConstructor.Invoke(new object?[] { currentProps });
             }
             if (typeof(P) == typeof(EmptyProps))
             {
@@ -38,14 +38,14 @@ namespace React.Box.Elements
         private readonly IElementState renderResult;
         private readonly C componentInstance;
 
-        public StatefulComponentElementState(StatefulComponentElementState<P, S, C> existing, StatefulComponentElement<P, S, C> parent, RenderContext context, Bounds bounds, ElementPathBuilder path)
+        public StatefulComponentElementState(StatefulComponentElementState<P, S, C>? existing, StatefulComponentElement<P, S, C> parent, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             componentInstance = existing?.componentInstance ?? CreateInstance(parent.Props);
             componentInstance.updateContext = context.UpdateContext;
             renderResult = componentInstance.Render(parent.Props, componentInstance.state, context.Context).Update(existing?.renderResult, context, bounds, path);
-            if (componentInstance is IDisposable)
+            if (componentInstance is IDisposable disposable)
             {
-                context.Disposables.Add(componentInstance as IDisposable);
+                context.Disposables.Add(disposable);
             }
         }
 

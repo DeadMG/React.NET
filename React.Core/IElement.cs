@@ -2,7 +2,7 @@
 {
     public interface IElement
     {
-        IElementState Update(IElementState existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path);
+        IElementState Update(IElementState? existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path);
     }
 
     public interface IElement<T> : IElement

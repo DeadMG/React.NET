@@ -21,7 +21,7 @@ namespace React.Core
 
         public ImageElementProps Props { get; }
 
-        public IElementState Update(IElementState existing, RenderContext context, Bounds bounds, ElementPathBuilder path)
+        public IElementState Update(IElementState? existing, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             return context.Renderer.UpdateImageElementState(existing, this, context, bounds, path);
         }
