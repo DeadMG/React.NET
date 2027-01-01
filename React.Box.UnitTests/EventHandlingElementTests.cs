@@ -14,23 +14,11 @@ namespace React.Box.UnitTests
     {
         private static readonly Bounds bounds = new Bounds(10, 20, 100, 200);
 
-        /// <summary>A <see cref="MockElement"/> whose type of state is known.</summary>
-        private class TypedMockElement : IElement<MockElementState>
-        {
-            private readonly MockElement inner = new MockElement(30, 40);
-
-            public List<MockElementState> States => inner.States;
-            public MockElementState LastState => inner.LastState;
-
-            public MockElementState Update(MockElementState? existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path) => (MockElementState)inner.Update(existing, renderContext, bounds, path);
-            public IElementState Update(IElementState? existing, RenderContext renderContext, Bounds bounds, ElementPathBuilder path) => Update(existing as MockElementState, renderContext, bounds, path);
-        }
-
         private class MockResult : IEventResult
         {
         }
 
-        private readonly TypedMockElement child = new TypedMockElement();
+        private readonly MockElement child = new MockElement(30, 40);
 
         private IElementState Update(Func<IEvent, MockElementState, IEventResult?> onEvent, IElementState? existing = null)
         {

@@ -13,7 +13,7 @@ namespace React.Core.UnitTests
         public void TextElementIsUpdatedByTheRenderer()
         {
             var element = new TextElement(new TextElementProps("hello"));
-            var existingText = element.Update((IElementState?)null, context, bounds);
+            var existingText = element.Update(null, context, bounds);
 
             var state = (MockTextElementState)element.Update(existingText, context, bounds);
 
