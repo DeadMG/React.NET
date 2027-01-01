@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using React.Box.ComponentContext;
 using React.Box.Elements;
 using React.Box.Events;
 using React.Core;
@@ -112,18 +113,37 @@ namespace React.Box.UnitTests
             Assert.That(received, Is.EqualTo(new[] { "inner", "outer" }));
         }
 
-        [Test]
-        public void KeysOnlyReachTheElementTheyAreFor()
+        private class MockFocusContext : IFocusContext
         {
-            var id = Guid.NewGuid();
-            var received = new List<IEvent>();
+            public ElementPath Focused { get; set; }
+        }
+
+        [Test]
+        public void KeysOnlyReachTheElementThatIsFocusedWhenTheyArrive()
+        {
+            var (outerId, innerId) = (Guid.NewGuid(), Guid.NewGuid());
+            var received = new List<string>();
+            var focus = new MockFocusContext();
             var key = new KeyboardEvent("x", "x", true);
-            var targetted = key.For(new ElementPath(new[] { id.ToString() }));
 
-            var state = HandleEvents.With(id, (IEvent e, MockElementState state, ElementPath path) => { received.Add(e); return null; }, child).Update(null, Context(), bounds);
-            state.FireEvents(key, key.For(new ElementPath(new[] { "other" })), targetted);
+            var inner = HandleEvents.With(innerId, (IEvent e, MockElementState state, ElementPath path) => { received.Add("inner"); return null; }, child);
+            var outer = HandleEvents.With(outerId, (IEvent e, EventHandlingElementState<MockElementState> state, ElementPath path) => { received.Add("outer"); return null; }, inner);
+            var state = new LineElement(new LineProps(LineDirection.Vertical), outer).Update(null, Context(new TypedComponentContext().Add<IFocusContext>(focus)), bounds);
 
-            Assert.That(received, Is.EqualTo(new[] { targetted }));
+            state.FireEvent(key);
+            Assert.That(received, Is.Empty);
+
+            focus.Focused = new ElementPath(new[] { "0", outerId.ToString(), innerId.ToString() });
+            state.FireEvent(key);
+            Assert.That(received, Is.EqualTo(new[] { "inner" }));
+
+            focus.Focused = new ElementPath(new[] { "0", outerId.ToString() });
+            state.FireEvent(key);
+            Assert.That(received, Is.EqualTo(new[] { "inner", "outer" }));
+
+            focus.Focused = new ElementPath(new[] { "1", outerId.ToString() });
+            state.FireEvent(key);
+            Assert.That(received, Is.EqualTo(new[] { "inner", "outer" }));
         }
 
         [Test]

@@ -3,7 +3,7 @@ using React.Core;
 
 namespace React.Box.Events
 {
-    /// <summary>A key, for the focused element only. It reaches nothing until it has been given a target.</summary>
+    /// <summary>A key, for the focused element only. It reaches nothing while nothing is focused.</summary>
     public class KeyboardEvent : IEvent, ITargettedEvent
     {
         public KeyboardEvent(string keyName, string textValue, bool wasUp)

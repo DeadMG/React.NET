@@ -169,6 +169,20 @@ namespace React.Box.UnitTests
         }
 
         [Test]
+        public void DraggingOutOfATextBoxIsAlsoSeenByTheElementEntered()
+        {
+            last = new MockElement(100, 50);
+            var move = Move(3, FirstBox, 2, 2 * MockRenderer.LineHeight + 5);
+
+            Frame(Press(1, FirstBox));
+            Frame(Move(1, FirstBox, 3, FirstBox));
+            Frame(move);
+
+            AssertContents("a[aa]a", "bbbb");
+            Assert.That(last.States.SelectMany(s => s.Events), Is.EqualTo(new[] { move }));
+        }
+
+        [Test]
         public void ReleasingOverAnotherTextBoxEndsTheDrag()
         {
             Frame(Press(1, FirstBox));
