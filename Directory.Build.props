@@ -6,6 +6,8 @@
     <!-- Lets the solution build on non-Windows machines too. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Nullable>enable</Nullable>
+    <!-- Nullable warnings fail the build. Other warnings don't. -->
+    <WarningsAsErrors>$(WarningsAsErrors);nullable</WarningsAsErrors>
     <!-- Each library and application sets these in its own Properties/AssemblyInfo.cs. -->
     <GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
     <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
