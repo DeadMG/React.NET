@@ -9,7 +9,7 @@ namespace React.Box.ComponentContext
         bool IsFocused(Guid id);
     }
 
-    public class FocusContext : IFocusContext, IEventResultHandler
+    public class FocusContext : IFocusContext, IEventTargetter, IEventResultHandler
     {
         private FocusContext() { }
 
@@ -30,6 +30,8 @@ namespace React.Box.ComponentContext
                 To = focused
             });
         }
+
+        public IEvent Target(IEvent @event) => @event is KeyboardEvent keyboard ? keyboard.For(focused) : @event;
 
         public void ProcessEventResult(IUpdateContext updateContext, IEvent @event, IEventResult result)
         {

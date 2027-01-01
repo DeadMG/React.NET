@@ -89,6 +89,30 @@ namespace React.Box.UnitTests
             Assert.That(Changes, Is.Empty);
         }
 
+        [Test]
+        public void KeysAreForWhateverIsFocused()
+        {
+            var key = new KeyboardEvent("x", "y", true);
+            KeyboardEvent Target() => (KeyboardEvent)((IEventTargetter)focus).Target(key);
+
+            Assert.That(Target().Target, Is.Null);
+
+            Focus(first);
+            Assert.That(Target().Target, Is.EqualTo(Path(first)));
+            Assert.That((Target().KeyName, Target().TextValue, Target().WasUp), Is.EqualTo(("x", "y", true)));
+
+            Press(null);
+            Assert.That(Target().Target, Is.Null);
+        }
+
+        [Test]
+        public void OtherEventsAreLeftAlone()
+        {
+            var @event = Mouse(MouseButtonState.Down);
+
+            Assert.That(((IEventTargetter)focus).Target(@event), Is.SameAs(@event));
+        }
+
         private static readonly IEvent[] otherEvents =
         {
             Mouse(MouseButtonState.Up),
