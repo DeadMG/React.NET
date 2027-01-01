@@ -112,6 +112,20 @@ namespace React.Box.UnitTests
         }
 
         [Test]
+        public void KeysHandledByAnOverlayDoNotReachTheChildBelowWithoutAFocusContext()
+        {
+            var child = new MockElement();
+            var overlay = new MockElement();
+            var result = new MockResult();
+
+            var state = new OverlayElement(new OverlayElementProps(child, overlay)).Update(null, Context(), bounds);
+            overlay.LastState.OnEvent = _ => result;
+
+            Assert.That(state.FireEvent(new KeyboardEvent("x", "x", true)), Is.SameAs(result));
+            Assert.That(child.LastState.Events, Is.Empty);
+        }
+
+        [Test]
         public void TargettedEventsReachBothAnOverlayAndTheChildBelow()
         {
             var child = new MockElement();

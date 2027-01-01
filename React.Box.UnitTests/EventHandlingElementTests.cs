@@ -147,6 +147,20 @@ namespace React.Box.UnitTests
         }
 
         [Test]
+        public void KeysReachEveryElementWithoutAFocusContext()
+        {
+            var received = new List<string>();
+            var key = new KeyboardEvent("x", "x", true);
+
+            var inner = HandleEvents.With(Guid.NewGuid(), (IEvent e, MockElementState state, ElementPath path) => { received.Add("inner"); return null; }, child);
+            var outer = HandleEvents.With(Guid.NewGuid(), (IEvent e, EventHandlingElementState<MockElementState> state, ElementPath path) => { received.Add("outer"); return null; }, inner);
+            outer.Update(null, Context(), bounds).FireEvent(key);
+
+            Assert.That(received, Is.EqualTo(new[] { "outer", "inner" }));
+            Assert.That(child.LastState.Events, Is.EqualTo(new[] { key }));
+        }
+
+        [Test]
         public void PassesLayoutStateAndRenderingToItsChild()
         {
             var state = Update((e, state) => null, Update((e, state) => null));

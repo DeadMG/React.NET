@@ -157,6 +157,19 @@ namespace React.Box.UnitTests
         }
 
         [Test]
+        public void KeysGoToTheTextBoxWithACaretWithoutAFocusContext()
+        {
+            updater = new QueuedUpdateContext(TextBoxes.CreateElement(this), new MockRenderer(), new TypedComponentContext(), bounds);
+
+            Frame(Key("x"));
+            AssertContents("aaaa", "bbbb");
+
+            Frame(Click(2, SecondBox));
+            Frame(Key("x"));
+            AssertContents("aaaa", "bbx[]bb");
+        }
+
+        [Test]
         public void DraggingOnlySelectsInTheTextBoxItStartedIn()
         {
             Frame(Press(1, SecondBox));

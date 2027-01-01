@@ -74,7 +74,7 @@ namespace React.Box.Elements
                 if (child.Value == null || !@event.CanReach(child.Value.BoundingBox, nestedElementPaths[child.Key], context)) continue;
 
                 var result = child.Value.FireEvent(@event);
-                if (result != null && @event is not ITargettedEvent) return result;
+                if (@event.StopsAt(result)) return result;
             }
 
             return null;

@@ -3,8 +3,7 @@
 namespace React.Box.Events
 {
     /// <summary>
-    /// An event for particular elements, wherever they are in the tree. It can have more than one target,
-    /// so unlike other events, it carries on to the rest of its targets after an element returns a result.
+    /// An event for particular elements, wherever they are in the tree.
     /// </summary>
     public interface ITargettedEvent
     {
@@ -13,5 +12,8 @@ namespace React.Box.Events
 
         /// <summary>Whether the element at this path is itself a target.</summary>
         bool IsTarget(ElementPath path, IComponentContext context);
+
+        /// <summary>Whether it ends when an element returns a result, rather than carrying on to other targets.</summary>
+        bool StopsWhenHandled { get; }
     }
 }

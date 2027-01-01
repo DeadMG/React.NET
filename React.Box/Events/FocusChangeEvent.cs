@@ -16,5 +16,8 @@ namespace React.Box.Events
         }
 
         public bool IsTarget(ElementPath path, IComponentContext context) => path == From || path == To;
+
+        // The element losing focus and the one gaining it both need to know.
+        public bool StopsWhenHandled => false;
     }
 }

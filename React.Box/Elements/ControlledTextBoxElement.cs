@@ -268,6 +268,9 @@ namespace React.Box.Elements
         {
             if (!update.WasUp) return existing;
 
+            // Without a caret or a selection, there's nowhere for a key to go, so leave it for someone else.
+            if (!existing.TextPieces.Any(p => p.Selected)) return existing;
+
             // Control characters
             var simplified = RemoveRedundantPieces(existing.TextPieces).ToList();
             if (update.KeyName.ToLower() == "backspace")
@@ -282,14 +285,12 @@ namespace React.Box.Elements
 
             if (update.KeyName.ToLower() == "left")
             {
-                if (!existing.TextPieces.Any(p => p.Selected)) return existing;
                 var replaced = CollapseToFirstSelection(simplified).ToList();
                 return new TextState(replaced, existing.SelectionStartIndex);
             }
 
             if (update.KeyName.ToLower() == "right")
             {
-                if (!existing.TextPieces.Any(p => p.Selected)) return existing;
                 var replaced = CollapseToLastSelection(simplified).ToList();
                 return new TextState(replaced, existing.SelectionStartIndex);
             }
