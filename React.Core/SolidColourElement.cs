@@ -21,9 +21,9 @@
         public SolidColourElementProps Props { get; }
         public IElement Child { get; }
 
-        public IElementState Update(IElementState existing, ElementPathBuilder path, RenderContext context, Bounds bounds)
+        public IElementState Update(IElementState existing, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
-            return context.Renderer.UpdateSolidColourElementState(existing, this, context, bounds);
+            return context.Renderer.UpdateSolidColourElementState(existing, this, context, bounds, path);
         }
     }
 }

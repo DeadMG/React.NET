@@ -1,4 +1,5 @@
-﻿using React.Core;
+﻿using React.Box.Events;
+using React.Core;
 
 namespace React.Box.Elements
 {
@@ -40,7 +41,7 @@ namespace React.Box.Elements
         public IEventResult? FireEvent(IEvent @event)
         {
             var result = overlay.FireEvent(@event);
-            if (result != null) return result;
+            if (result != null && @event is not ITargettedEvent) return result;
 
             return child.FireEvent(@event);
         }

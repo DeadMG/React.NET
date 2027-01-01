@@ -7,12 +7,14 @@ namespace React.Box.Events
         public required ElementPath? From { get; init; }
         public required ElementPath? To { get; init; }
 
-        public bool IsOnPath(ElementPathBuilder path)
+        public bool IsOnPath(ElementPath path)
         {
             if (From != null && path.IsPrefixOf(From)) return true;
             if (To != null && path.IsPrefixOf(To)) return true;
 
             return false;
         }
+
+        public bool IsTarget(ElementPath path) => path == From || path == To;
     }
 }

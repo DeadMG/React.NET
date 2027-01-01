@@ -8,17 +8,17 @@ namespace React.Core.Mocks
         public const int CharacterWidth = 10;
         public const int LineHeight = 20;
 
-        public ITextElementState UpdateTextElementState(ITextElementState? existing, TextElement element, RenderContext context, Bounds bounds)
+        public ITextElementState UpdateTextElementState(ITextElementState? existing, TextElement element, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             return new MockTextElementState(existing, element, context, bounds);
         }
 
-        public IElementState UpdateSolidColourElementState(IElementState existing, SolidColourElement element, RenderContext context, Bounds bounds)
+        public IElementState UpdateSolidColourElementState(IElementState existing, SolidColourElement element, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             return new MockPrimitiveState(existing, element, context, bounds);
         }
 
-        public IElementState UpdateImageElementState(IElementState existing, ImageElement element, RenderContext context, Bounds bounds)
+        public IElementState UpdateImageElementState(IElementState existing, ImageElement element, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             return new MockPrimitiveState(existing, element, context, bounds);
         }

@@ -34,18 +34,7 @@ namespace React.Core
             }
         }
 
-        public ElementPath Materialise() => new ElementPath(path.ToArray());
-
-        public bool IsPrefixOf(ElementPath target)
-        {
-            if (path.Count > target.Path.Length) return false;
-
-            foreach (var (segment, index) in path.Zip(Enumerable.Range(0, path.Count)))
-            {
-                if (segment != target.Path[index]) return false;
-            }
-
-            return true;
-        }
+        // A stack lists its newest segment first, but paths start from the root.
+        public ElementPath Materialise() => new ElementPath(path.Reverse().ToArray());
     }
 }

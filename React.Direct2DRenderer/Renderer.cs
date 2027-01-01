@@ -54,17 +54,17 @@ namespace React.DirectRenderer
                 disposable?.Dispose();
         }
 
-        public ITextElementState UpdateTextElementState(ITextElementState? existing, TextElement t, RenderContext context, Bounds bounds)
+        public ITextElementState UpdateTextElementState(ITextElementState? existing, TextElement t, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
-            return new TextElementState(existing as TextElementState, t, context, bounds);
+            return new TextElementState(existing as TextElementState, t, context, bounds, path);
         }
 
-        public IElementState UpdateSolidColourElementState(IElementState existing, SolidColourElement b2, RenderContext context, Bounds bounds)
+        public IElementState UpdateSolidColourElementState(IElementState existing, SolidColourElement b2, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
-            return new SolidColourElementState(existing as SolidColourElementState, b2, context, bounds);
+            return new SolidColourElementState(existing as SolidColourElementState, b2, context, bounds, path);
         }
 
-        public IElementState UpdateImageElementState(IElementState existing, ImageElement b2, RenderContext context, Bounds bounds)
+        public IElementState UpdateImageElementState(IElementState existing, ImageElement b2, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
             return new ImageElementState(existing as ImageElementState, b2, context, bounds);
         }

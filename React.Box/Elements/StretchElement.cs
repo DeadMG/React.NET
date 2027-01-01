@@ -27,9 +27,10 @@ namespace React.Box.Elements
 
         public IEventResult? FireEvent(IEvent @event)
         {
+            if (nestedState == null) return null;
             if (@event is ILocationEvent location && !location.IsInBounds(nestedState.BoundingBox)) return null;
 
-            return nestedState?.FireEvent(@event);
+            return nestedState.FireEvent(@event);
         }
 
         public void Render(IRenderer r)

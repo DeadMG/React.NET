@@ -22,12 +22,12 @@ namespace React.Application
                 var newLocation = currentPoint();
                 if (newLocation == null) return;
 
-                if (e.ButtonFlags == MouseButtonFlags.None)
+                // Windows can report a button and a movement together, so send the movement first.
+                if (e.ButtonFlags == MouseButtonFlags.None || newLocation != previousLocation)
                 {
                     // Mouse move event
                     MouseMove?.Invoke(new MouseMoveEvent { ToX = newLocation.Value.X, ToY = newLocation.Value.Y, FromX = previousLocation?.X, FromY = previousLocation?.Y });
                     previousLocation = newLocation;
-                    return;
                 }
 
                 // For now, only map left mouse button.

@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using React.Box.Elements;
+using React.Box.Events;
 using React.Core;
 using React.Core.Mocks;
 using System;
@@ -135,6 +136,52 @@ namespace React.Box.UnitTests
         public void ThereIsNoResultWhenNoChildReturnsOne()
         {
             Assert.That(Horizontal(new MockElement(), null).Update(null, Context(), bounds).FireEvent(new MockEvent()), Is.Null);
+        }
+
+        [Test]
+        public void MouseButtonsOnlyReachTheChildUnderThem()
+        {
+            var children = new[] { new MockElement(30, 40), new MockElement(30, 40) };
+            var @event = new MouseButtonEvent(45, 30, MouseButton.Primary, MouseButtonState.Down);
+
+            Horizontal(children[0], null, children[1]).Update(null, Context(), bounds).FireEvent(@event);
+
+            Assert.That(children[0].LastState.Events, Is.Empty);
+            Assert.That(children[1].LastState.Events, Is.EqualTo(new[] { @event }));
+        }
+
+        [Test]
+        public void MouseMovesReachTheChildrenTheyLeaveAndEnter()
+        {
+            var children = new[] { new MockElement(30, 40), new MockElement(30, 40), new MockElement(30, 40) };
+            var @event = new MouseMoveEvent { FromX = 15, FromY = 30, ToX = 45, ToY = 30 };
+
+            Horizontal(children).Update(null, Context(), bounds).FireEvent(@event);
+
+            Assert.That(children.Select(c => c.LastState.Events.Count), Is.EqualTo(new[] { 1, 1, 0 }));
+        }
+
+        [Test]
+        public void TargettedEventsReachEveryTargetAndNothingElse()
+        {
+            var children = new[] { new MockElement(), new MockElement(), new MockElement() };
+
+            var state = Horizontal(children).Update(null, Context(), bounds);
+            children[0].LastState.OnEvent = _ => new MockResult();
+            state.FireEvent(new FocusChangeEvent { From = new ElementPath(new[] { "0" }), To = new ElementPath(new[] { "2", "deeper" }) });
+
+            Assert.That(children.Select(c => c.LastState.Events.Count), Is.EqualTo(new[] { 1, 0, 1 }));
+        }
+
+        [Test]
+        public void PathsListKeysAndPositionsFromTheRootDown()
+        {
+            var key = Guid.NewGuid();
+            var child = new MockElement();
+
+            Horizontal(null, Keyed((key, child))).Update(null, Context(), bounds);
+
+            Assert.That(child.LastState.Path.Path, Is.EqualTo(new[] { "1", key.ToString() }));
         }
 
         private static LineElement Keyed(params (Guid?, IElement)[] children)

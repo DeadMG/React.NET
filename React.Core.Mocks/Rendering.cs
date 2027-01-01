@@ -32,6 +32,12 @@ namespace React.Core.Mocks
             return new RenderContext(new MockRenderer(), componentContext ?? new MockComponentContext(), updateContext ?? new MockUpdateContext(), new HashSet<IDisposable>());
         }
 
+        /// <summary>Updates an element as the root of the tree.</summary>
+        public static IElementState Update(this IElement element, IElementState existing, RenderContext context, Bounds bounds)
+        {
+            return element.Update(existing, context, bounds, new ElementPathBuilder());
+        }
+
         /// <summary>Fires events one after another, without updating the element in between.</summary>
         public static void FireEvents(this ICanFireEvents target, params IEvent[] events)
         {

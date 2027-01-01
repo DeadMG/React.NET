@@ -96,14 +96,16 @@ namespace React.Box.UnitTests
         private static MouseButtonEvent Release(int textIndex) => Button(textIndex, MouseButtonState.Up);
         private static MouseButtonEvent PressOutside() => new MouseButtonEvent(5, 500, MouseButton.Primary, MouseButtonState.Down);
         private static MouseButtonEvent ReleaseOutside() => new MouseButtonEvent(5, 500, MouseButton.Primary, MouseButtonState.Up);
-        private static MouseMoveEvent MoveTo(int textIndex) => new MouseMoveEvent { X = textIndex * MockRenderer.CharacterWidth, Y = 5 };
+        private static MouseMoveEvent MoveTo(int textIndex, int? from = 1) => new MouseMoveEvent { FromX = X(from ?? 1), FromY = from == null ? 500 : 5, ToX = X(textIndex), ToY = 5 };
+        private static MouseMoveEvent MoveOutside(int from) => new MouseMoveEvent { FromX = X(from), FromY = 5, ToX = 5, ToY = 500 };
 
         private static MouseButtonEvent Button(int textIndex, MouseButtonState state, MouseButton button = MouseButton.Primary)
         {
-            // Just right of the start of the character, or just left of the end of the text.
-            var x = textIndex == 0 ? 1 : textIndex * MockRenderer.CharacterWidth - 1;
-            return new MouseButtonEvent(x, 5, button, state);
+            return new MouseButtonEvent(X(textIndex), 5, button, state);
         }
+
+        /// <summary>Just right of the start of the text, or just left of a later position.</summary>
+        private static int X(int textIndex) => textIndex == 0 ? 1 : textIndex * MockRenderer.CharacterWidth - 1;
 
         [TestCase("[]", "x[]")]
         [TestCase("ab[]", "abx[]")]
@@ -279,10 +281,22 @@ namespace React.Box.UnitTests
             Assert.That(new TextBox("abcd").Fire(Press(2), MoveTo(4), MoveTo(2)).Contents, Is.EqualTo("ab[]cd"));
         }
 
-        [Test, Ignore("Known bug: issue 15")]
+        [Test]
         public void ReleasingOutsideTheTextEndsTheDragAndKeepsTheSelection()
         {
-            Assert.That(new TextBox("abcd").Fire(Press(1), MoveTo(3), ReleaseOutside(), MoveTo(4)).Contents, Is.EqualTo("a[bc]d"));
+            Assert.That(new TextBox("abcd").Fire(Press(1), MoveTo(3), MoveOutside(from: 3), ReleaseOutside(), MoveTo(4, from: null)).Contents, Is.EqualTo("a[bc]d"));
+        }
+
+        [Test]
+        public void LeavingTheTextEndsTheDragAndKeepsTheSelection()
+        {
+            Assert.That(new TextBox("abcd").Fire(Press(1), MoveTo(3), MoveOutside(from: 3), MoveTo(4, from: null)).Contents, Is.EqualTo("a[bc]d"));
+        }
+
+        [Test]
+        public void PressingTheFocusedTextBoxAgainMovesTheCaret()
+        {
+            Assert.That(new TextBox("abcd").Fire(Press(1), Release(1), Press(3), Release(3)).Type("x").Contents, Is.EqualTo("abcx[]d"));
         }
 
         [Test]
@@ -306,7 +320,7 @@ namespace React.Box.UnitTests
         [Test]
         public void DraggingInFromOutsideSelectsNothing()
         {
-            Assert.That(new TextBox("abcd").Fire(PressOutside(), MoveTo(1), MoveTo(3)).Contents, Is.EqualTo("abcd"));
+            Assert.That(new TextBox("abcd").Fire(PressOutside(), MoveTo(1, from: null), MoveTo(3)).Contents, Is.EqualTo("abcd"));
         }
 
         [Test]

@@ -54,12 +54,12 @@ namespace React.Box.Elements
 
         public override IElement Render(ControlledTextBoxProps props, IComponentContext context)
         {
-            return HandleEvents.With((e, s) => this.OnEvent(e, context.Get<IFocusContext>(), s, props),
+            return HandleEvents.With(Id, (e, s, path) => this.OnEvent(e, context.Get<IFocusContext>(), s, path, props),
                 new TextElement(new TextElementProps(Text(props.TextState)),
                     Selections(props.TextState).Select(p => RenderSelection(p)).ToArray()));
         }
 
-        private IEventResult? OnEvent(IEvent @event, IFocusContext focusHandler, ITextElementState elementState, ControlledTextBoxProps props)
+        private IEventResult? OnEvent(IEvent @event, IFocusContext focusHandler, ITextElementState elementState, ElementPath path, ControlledTextBoxProps props)
         {
             if (@event is MouseButtonEvent mouseButton)
             {
@@ -69,12 +69,12 @@ namespace React.Box.Elements
                 if (next != props.TextState)
                 {
                     props.OnTextStateChange(next);
-                    if (focused) return new FocusChanged { To = Id };
+                    if (focused) return new FocusChanged { To = path };
                     return new Handled();
                 }
                 else
                 {
-                    if (focused) return new FocusChanged { To = Id };
+                    if (focused) return new FocusChanged { To = path };
                     return null;
                 }
             }
