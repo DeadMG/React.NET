@@ -1,21 +1,20 @@
 ﻿using React.Box.Events;
 using React.Core;
-using System;
 
 namespace React.Box.ComponentContext
 {
     public interface IFocusContext
     {
-        bool IsFocused(Guid id);
+        ElementPath? Focused { get; }
     }
 
-    public class FocusContext : IFocusContext, IEventTargetter, IEventResultHandler
+    public class FocusContext : IFocusContext, IEventResultHandler
     {
         private FocusContext() { }
 
         private ElementPath? focused = null;
 
-        public bool IsFocused(Guid id) => focused?.EndsWith(id.ToString()) == true;
+        public ElementPath? Focused => focused;
 
         private void FocusChange(IUpdateContext updateContext, ElementPath? id)
         {
@@ -30,8 +29,6 @@ namespace React.Box.ComponentContext
                 To = focused
             });
         }
-
-        public IEvent Target(IEvent @event) => @event is KeyboardEvent keyboard ? keyboard.For(focused) : @event;
 
         public void ProcessEventResult(IUpdateContext updateContext, IEvent @event, IEventResult result)
         {

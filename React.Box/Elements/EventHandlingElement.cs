@@ -41,12 +41,14 @@ namespace React.Box.Elements
     public class EventHandlingElementState<T> : IElementState
         where T : class, IElementState
     {
+        private readonly IComponentContext context;
         private readonly Func<IEvent, T, ElementPath, IEventResult> onEvent;
         private readonly T nestedState;
         private readonly ElementPath ownPath;
 
         public EventHandlingElementState(EventHandlingElementState<T> existing, EventHandlingElement<T> element, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
+            this.context = context.Context;
             (ElementPath, T) UpdateChild() => (path.Materialise(), element.Child.Update(existing?.nestedState, context, bounds, path));
 
             onEvent = element.OnEvent;
@@ -57,10 +59,10 @@ namespace React.Box.Elements
 
         public IEventResult? FireEvent(IEvent @event)
         {
-            if (!@event.CanReach(BoundingBox, ownPath)) return null;
+            if (!@event.CanReach(BoundingBox, ownPath, context)) return null;
 
             // Targetted events pass through the elements above their targets without being handled there.
-            if (@event is not ITargettedEvent targetted || targetted.IsTarget(ownPath))
+            if (@event is not ITargettedEvent targetted || targetted.IsTarget(ownPath, context))
             {
                 var result = onEvent(@event, nestedState, ownPath);
                 if (result != null) return result;

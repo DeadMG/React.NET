@@ -22,8 +22,9 @@ namespace React.Core
         }
 
         /// <summary>Whether the target is this element, or is somewhere below it.</summary>
-        public bool IsPrefixOf(ElementPath target)
+        public bool IsPrefixOf(ElementPath? target)
         {
+            if (target == null) return false;
             return path.Length <= target.path.Length && path.AsSpan().SequenceEqual(target.path.AsSpan(0, path.Length));
         }
 

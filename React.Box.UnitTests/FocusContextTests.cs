@@ -11,8 +11,8 @@ namespace React.Box.UnitTests
 {
     public class FocusContextTests
     {
-        private readonly Guid first = Guid.NewGuid();
-        private readonly Guid second = Guid.NewGuid();
+        private readonly ElementPath first = Path(Guid.NewGuid());
+        private readonly ElementPath second = Path(Guid.NewGuid());
         private IFocusContext focus;
         private MockUpdateContext updates;
 
@@ -29,14 +29,14 @@ namespace React.Box.UnitTests
 
         private void Process(IEvent @event, IEventResult result) => ((IEventResultHandler)focus).ProcessEventResult(updates, @event, result);
         private void Press(IEventResult result) => Process(Mouse(MouseButtonState.Down), result);
-        private void Focus(Guid id) => Press(new FocusChanged { To = Path(id) });
+        private void Focus(ElementPath id) => Press(new FocusChanged { To = id });
 
         private (ElementPath, ElementPath)[] Changes => updates.Events.Cast<FocusChangeEvent>().Select(e => (e.From, e.To)).ToArray();
 
         [Test]
         public void NothingIsFocusedAtFirst()
         {
-            Assert.That(focus.IsFocused(first), Is.False);
+            Assert.That(focus.Focused, Is.Null);
         }
 
         [Test]

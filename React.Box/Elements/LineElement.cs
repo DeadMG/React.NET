@@ -41,11 +41,13 @@ namespace React.Box.Elements
 
     public class LineState : IElementState
     {
+        private readonly IComponentContext context;
         private readonly Dictionary<string, IElementState> nestedElementStates = new Dictionary<string, IElementState>();
         private readonly Dictionary<string, ElementPath> nestedElementPaths = new Dictionary<string, ElementPath>();
 
         public LineState(LineState existing, LineElement e, RenderContext context, Bounds bounds, ElementPathBuilder path)
         {
+            this.context = context.Context;
             var childBounds = bounds;
 
             foreach (var (child, index) in e.Children.Zip(Enumerable.Range(0, e.Children.Length)))
@@ -65,12 +67,11 @@ namespace React.Box.Elements
 
         public Bounds BoundingBox { get; }
 
-        // TODO: add proper hit testing/etc
         public IEventResult? FireEvent(IEvent @event)
         {
             foreach (var child in nestedElementStates)
             {
-                if (child.Value == null || !@event.CanReach(child.Value.BoundingBox, nestedElementPaths[child.Key])) continue;
+                if (child.Value == null || !@event.CanReach(child.Value.BoundingBox, nestedElementPaths[child.Key], context)) continue;
 
                 var result = child.Value.FireEvent(@event);
                 if (result != null && @event is not ITargettedEvent) return result;

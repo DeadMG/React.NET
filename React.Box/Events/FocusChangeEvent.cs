@@ -7,7 +7,7 @@ namespace React.Box.Events
         public required ElementPath? From { get; init; }
         public required ElementPath? To { get; init; }
 
-        public bool IsOnPath(ElementPath path)
+        public bool IsOnPath(ElementPath path, IComponentContext context)
         {
             if (From != null && path.IsPrefixOf(From)) return true;
             if (To != null && path.IsPrefixOf(To)) return true;
@@ -15,6 +15,6 @@ namespace React.Box.Events
             return false;
         }
 
-        public bool IsTarget(ElementPath path) => path == From || path == To;
+        public bool IsTarget(ElementPath path, IComponentContext context) => path == From || path == To;
     }
 }
